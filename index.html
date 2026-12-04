@@ -1,0 +1,3919 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>글결 AI — 일상 속 막막한 글쓰기를 다듬는 생활 맞춤 글쓰기 도우미</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+:root {
+  /* 메인 컬러: 부드러운 파스텔 블루 & 화이트 */
+  --bg-page: #f2f7ff;
+  --bg-surface: #ffffff;
+  --bg-soft-blue: #eaf2ff;
+  --bg-soft-blue-hover: #dfecff;
+  --bg-ice: #f7faff;
+
+  /* 포인트 컬러: 연보라 & 은은한 블루 */
+  --accent-blue: #5b9cf6;
+  --accent-blue-strong: #3b82f6;
+  --accent-blue-tint: #dbeafe;
+  --accent-lavender: #9b87f5;
+  --accent-lavender-strong: #7c69ef;
+  --accent-lavender-tint: #efeafe;
+  --accent-lavender-soft: #f5f2ff;
+
+  /* 텍스트 */
+  --text-main: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #7c8ba1;
+
+  /* 테두리 & 그림자 */
+  --border-soft: #dce8fb;
+  --border-card: rgba(147, 197, 253, 0.42);
+  --shadow-card: 0 12px 34px -14px rgba(59, 130, 246, 0.14), 0 4px 12px -4px rgba(155, 135, 245, 0.08);
+  --shadow-hover: 0 16px 38px -14px rgba(91, 156, 246, 0.22);
+  --shadow-cta: 0 14px 30px -10px rgba(91, 156, 246, 0.48), 0 8px 18px -8px rgba(155, 135, 245, 0.35);
+
+  /* 모서리 */
+  --radius-card: 26px;
+  --radius-inner: 18px;
+  --radius-btn: 16px;
+  --radius-pill: 999px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  background: linear-gradient(155deg, #f4f8ff 0%, #eaf2ff 50%, #f5f2ff 100%);
+  color: var(--text-main);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* 은은한 파스텔 배경 빛망울 */
+.bg-decoration {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.6;
+}
+
+.bg-blob--blue {
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, #cfe3ff 0%, transparent 72%);
+  top: -140px;
+  left: -100px;
+}
+
+.bg-blob--lavender {
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(circle, #e2d9ff 0%, transparent 72%);
+  top: 10%;
+  right: -110px;
+}
+
+.bg-blob--soft {
+  width: 540px;
+  height: 420px;
+  background: radial-gradient(circle, #dceeff 0%, transparent 72%);
+  bottom: -140px;
+  left: 35%;
+}
+
+/* PC 가로 화면 최적화 와이드 컨테이너 */
+.app-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 26px 34px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 공통 아이콘 사이즈 */
+.icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.icon-sm {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.icon-xs {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* ===========================
+   상단 헤더
+   =========================== */
+.app-header {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid var(--border-card);
+  border-radius: var(--radius-card);
+  padding: 18px 26px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.brand-logo {
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #eff6ff 0%, #f3efff 100%);
+  border: 1.5px solid #dce8ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px -8px rgba(91, 156, 246, 0.35);
+}
+
+.brand-logo svg {
+  width: 38px;
+  height: 38px;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand-name {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.brand-ai-badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-lavender));
+  color: #ffffff;
+  letter-spacing: 0.04em;
+}
+
+.brand-tagline-pill {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-lavender-strong);
+  background: var(--accent-lavender-tint);
+  padding: 3px 11px;
+  border-radius: var(--radius-pill);
+}
+
+.brand-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.mode-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-ice);
+  border: 1px solid var(--border-soft);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18);
+}
+
+.mode-status-pill.is-external .status-dot {
+  background: var(--accent-lavender);
+  box-shadow: 0 0 0 4px rgba(155, 135, 245, 0.22);
+}
+
+.btn-ghost,
+.btn-soft-lavender,
+.btn-primary-round {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: var(--radius-pill);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1.5px solid transparent;
+}
+
+.btn-ghost {
+  background: #ffffff;
+  color: var(--text-secondary);
+  border-color: var(--border-soft);
+}
+
+.btn-ghost:hover {
+  background: var(--bg-soft-blue);
+  color: var(--accent-blue-strong);
+  border-color: #bfd8fe;
+}
+
+.btn-soft-lavender {
+  background: var(--accent-lavender-soft);
+  color: var(--accent-lavender-strong);
+  border-color: #dfd5fe;
+}
+
+.btn-soft-lavender:hover {
+  background: var(--accent-lavender-tint);
+  transform: translateY(-1px);
+}
+
+.btn-primary-round {
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-lavender));
+  color: #ffffff;
+  box-shadow: 0 8px 18px -8px rgba(91, 156, 246, 0.5);
+}
+
+.btn-primary-round:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.badge-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft-blue);
+  color: var(--accent-blue-strong);
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===========================
+   공통 카드 & 2단 워크스페이스
+   =========================== */
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(380px, 1fr);
+  gap: 22px;
+  align-items: stretch;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1.5px solid var(--border-card);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon-badge--blue {
+  background: var(--bg-soft-blue);
+  color: var(--accent-blue-strong);
+  border: 1px solid #cfe2ff;
+}
+
+.icon-badge--lavender {
+  background: var(--accent-lavender-tint);
+  color: var(--accent-lavender-strong);
+  border: 1px solid #dfd5fe;
+}
+
+.icon-badge--gradient {
+  background: linear-gradient(135deg, #e7f1ff, #efeafe);
+  color: var(--accent-lavender-strong);
+  border: 1px solid #d9e2ff;
+}
+
+.card-title {
+  font-size: 17.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+
+.card-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+/* ===========================
+   왼쪽: 넓은 글 편집 공간
+   =========================== */
+.editor-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 12px;
+  background: var(--bg-ice);
+  border: 1px solid var(--border-soft);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tool-btn:hover {
+  background: var(--bg-soft-blue);
+  color: var(--accent-blue-strong);
+  border-color: #bdd6fe;
+}
+
+/* 생활 상황 예시 바 */
+.presets-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 11px 14px;
+  background: linear-gradient(90deg, #f5f9ff 0%, #f8f5ff 100%);
+  border: 1px solid #e2ecfd;
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+
+.presets-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-blue-strong);
+  margin-right: 2px;
+}
+
+.preset-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-chip {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid #d6e4fc;
+  background: #ffffff;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.preset-chip:hover {
+  border-color: var(--accent-lavender);
+  color: var(--accent-lavender-strong);
+  background: var(--accent-lavender-soft);
+  transform: translateY(-1px);
+}
+
+.preset-chip.is-active {
+  background: linear-gradient(135deg, #ebf3ff, #f1ecff);
+  border-color: var(--accent-lavender);
+  color: var(--accent-lavender-strong);
+}
+
+/* 텍스트 입력 공간 */
+.textarea-wrapper {
+  flex: 1;
+  display: flex;
+}
+
+.editor-textarea {
+  width: 100%;
+  min-height: 440px;
+  resize: vertical;
+  padding: 20px 22px;
+  border-radius: 20px;
+  border: 1.5px solid #dce8fb;
+  background: #fbfdff;
+  font-family: inherit;
+  font-size: 15.5px;
+  line-height: 1.78;
+  color: var(--text-main);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.editor-textarea::placeholder {
+  color: #9aa9be;
+  line-height: 1.7;
+}
+
+.editor-textarea:focus {
+  background: #ffffff;
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 4px rgba(91, 156, 246, 0.14);
+}
+
+.editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.stats-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stat-pill {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  background: var(--bg-ice);
+  border: 1px solid #e3edfc;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+}
+
+.stat-pill strong {
+  color: var(--accent-blue-strong);
+  font-weight: 700;
+}
+
+.editor-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ===========================
+   오른쪽: 글 종류, 글 스타일, 분석 기능
+   =========================== */
+.options-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.options-card .card-header {
+  margin-bottom: 0;
+}
+
+.option-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.option-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.option-required {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-ice);
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+}
+
+.text-action-btn {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-lavender-strong);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+.text-action-btn:hover {
+  background: var(--accent-lavender-soft);
+}
+
+/* 글 종류 2열 카드 */
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.choice-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  border: 1.5px solid #e2ecfd;
+  background: #fafcff;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.choice-card:hover {
+  border-color: #b7d3fe;
+  background: #f2f7ff;
+  transform: translateY(-1px);
+}
+
+.choice-card.is-selected {
+  background: linear-gradient(135deg, #ebf3ff 0%, #f2edff 100%);
+  border-color: var(--accent-blue);
+  box-shadow: 0 6px 16px -8px rgba(91, 156, 246, 0.35);
+}
+
+.choice-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: #ffffff;
+  border: 1px solid #e2ecfd;
+  color: var(--accent-blue-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.choice-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.choice-card.is-selected .choice-icon {
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-lavender));
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.choice-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.choice-text strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.choice-text small {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 글 스타일 알약 칩 */
+.style-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid #e1ebfc;
+  background: #fafcff;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  transition: background 0.2s ease;
+}
+
+.pill-chip:hover {
+  border-color: #c4b5fd;
+  background: var(--accent-lavender-soft);
+  color: var(--accent-lavender-strong);
+}
+
+.pill-chip.is-selected {
+  background: var(--accent-lavender-tint);
+  border-color: var(--accent-lavender);
+  color: var(--accent-lavender-strong);
+  box-shadow: 0 4px 12px -6px rgba(155, 135, 245, 0.45);
+}
+
+.pill-chip.is-selected .chip-dot {
+  background: var(--accent-lavender-strong);
+}
+
+.style-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+.style-hint.is-none-mode {
+  color: var(--accent-blue-strong);
+  font-weight: 600;
+}
+
+/* 분석 기능 체크리스트 */
+.feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 13px;
+  border-radius: 15px;
+  border: 1.5px solid #e5eeff;
+  background: #fbfdff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.feature-item input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.feature-item:hover {
+  border-color: #c1d8fe;
+  background: #f3f8ff;
+}
+
+.feature-item.is-checked {
+  background: #f4f8ff;
+  border-color: #9bc3fd;
+}
+
+.feature-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 8px;
+  border: 1.5px solid #c6dafc;
+  background: #ffffff;
+  color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.feature-check svg {
+  width: 14px;
+  height: 14px;
+}
+
+.feature-item.is-checked .feature-check {
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-lavender));
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.feature-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.feature-info strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.feature-info small {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ===========================
+   하단: AI 분석 버튼 바
+   =========================== */
+.action-bar {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid var(--border-card);
+  border-radius: 24px;
+  padding: 16px 24px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.selection-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.summary-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--bg-soft-blue);
+  color: var(--accent-blue-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.summary-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.summary-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.summary-text strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.analyze-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 240px;
+  padding: 15px 30px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #5b9cf6 0%, #8b7cf6 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-cta);
+  transition: all 0.22s ease;
+}
+
+.analyze-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px -10px rgba(91, 156, 246, 0.56), 0 10px 20px -8px rgba(139, 124, 246, 0.42);
+}
+
+.analyze-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.analyze-btn:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+
+.analyze-btn-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.analyze-btn.is-loading .analyze-btn-icon svg {
+  animation: spinSparkle 1.1s linear infinite;
+}
+
+@keyframes spinSparkle {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.1); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+/* ===========================
+   분석 결과 영역
+   =========================== */
+.results-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 6px;
+  animation: fadeSlideUp 0.35s ease;
+}
+
+.results-section.is-hidden {
+  display: none;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.results-header-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1.5px solid var(--border-card);
+  border-radius: var(--radius-card);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.results-title-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.results-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.results-meta {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.results-kpi-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.kpi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft-blue);
+  color: var(--accent-blue-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kpi-pill strong {
+  font-weight: 800;
+}
+
+.kpi-pill--lavender {
+  background: var(--accent-lavender-tint);
+  color: var(--accent-lavender-strong);
+}
+
+.results-tabs {
+  display: inline-flex;
+  background: var(--bg-ice);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-pill);
+  padding: 4px;
+  gap: 4px;
+}
+
+.tab-btn {
+  border: none;
+  background: transparent;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tab-btn:hover {
+  color: var(--accent-blue-strong);
+}
+
+.tab-btn.is-active {
+  background: #ffffff;
+  color: var(--accent-lavender-strong);
+  box-shadow: 0 2px 8px rgba(91, 156, 246, 0.16);
+}
+
+/* 결과 2열 와이드 그리드 */
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.results-grid.is-single-focus {
+  grid-template-columns: 1fr;
+}
+
+.result-card--full {
+  grid-column: 1 / -1;
+}
+
+.result-card--suggestions {
+  grid-column: 1 / -1;
+}
+
+.result-card--suggestions .suggestion-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.result-card.is-hidden-panel {
+  display: none;
+}
+
+.result-card.is-pulse {
+  animation: softPulse 0.45s ease;
+}
+
+@keyframes softPulse {
+  0% { box-shadow: 0 0 0 0 rgba(155, 135, 245, 0.35); }
+  100% { box-shadow: var(--shadow-card); }
+}
+
+.result-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eef4ff;
+}
+
+.result-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.result-card-title h3 {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.mini-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mini-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.mini-icon--blue {
+  background: var(--bg-soft-blue);
+  color: var(--accent-blue-strong);
+}
+
+.mini-icon--lavender {
+  background: var(--accent-lavender-tint);
+  color: var(--accent-lavender-strong);
+}
+
+.result-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.toggle-compare {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-ice);
+  border: 1px solid var(--border-soft);
+}
+
+.toggle-compare input {
+  accent-color: var(--accent-lavender-strong);
+}
+
+.btn-pill-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-soft);
+  background: #ffffff;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-pill-sm:hover {
+  background: var(--bg-soft-blue);
+  color: var(--accent-blue-strong);
+}
+
+.btn-pill-sm--primary {
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-lavender));
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.btn-pill-sm--primary:hover {
+  background: linear-gradient(135deg, var(--accent-blue-strong), var(--accent-lavender-strong));
+  color: #ffffff;
+}
+
+.result-count-badge {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-lavender-tint);
+  color: var(--accent-lavender-strong);
+}
+
+/* 전체 수정본 & 수정 전/후 나란히 비교 */
+.compare-mode-group {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-ice);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-pill);
+  padding: 3px;
+  gap: 3px;
+}
+
+.compare-mode-btn {
+  border: none;
+  background: transparent;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.compare-mode-btn:hover {
+  color: var(--accent-blue-strong);
+}
+
+.compare-mode-btn.is-active {
+  background: #ffffff;
+  color: var(--accent-lavender-strong);
+  box-shadow: 0 2px 6px rgba(91, 156, 246, 0.16);
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.compare-pane {
+  border-radius: 18px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compare-pane--before {
+  background: #fafbfe;
+  border: 1px solid #e3e9f5;
+}
+
+.compare-pane--after {
+  background: linear-gradient(155deg, #f6faff 0%, #f8f5ff 100%);
+  border: 1.5px solid #cfe0fd;
+}
+
+.compare-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.compare-pane-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.compare-pane-badge--before {
+  background: #eef2f9;
+  color: #64748b;
+}
+
+.compare-pane-badge--after {
+  background: linear-gradient(135deg, #e2eeff, #ede8ff);
+  color: var(--accent-lavender-strong);
+}
+
+.compare-pane-style {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-blue-strong);
+}
+
+.compare-pane-body {
+  font-size: 15px;
+  line-height: 1.82;
+  color: var(--text-main);
+  white-space: pre-wrap;
+  word-break: keep-all;
+}
+
+.compare-pane--before .compare-pane-body {
+  color: #475569;
+}
+
+.revised-output {
+  background: #f9fbff;
+  border: 1px solid #e2ecfd;
+  border-radius: 18px;
+  padding: 20px 22px;
+  font-size: 15px;
+  line-height: 1.82;
+  color: var(--text-main);
+  white-space: pre-wrap;
+  word-break: keep-all;
+}
+
+.diff-del {
+  background: #ffe9ed;
+  color: #be123c;
+  text-decoration: line-through;
+  padding: 1px 5px;
+  border-radius: 6px;
+  margin-right: 4px;
+  font-size: 0.94em;
+}
+
+.diff-ins {
+  background: #e6f2ff;
+  color: #1d4ed8;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.diff-word-del {
+  background: #ffe8ee;
+  color: #be123c;
+  padding: 1px 4px;
+  border-radius: 6px;
+  text-decoration: line-through;
+  text-decoration-color: rgba(190, 18, 60, 0.45);
+}
+
+.diff-word-ins {
+  background: #e1efff;
+  color: #1d4ed8;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 6px;
+}
+
+/* 문장별 첨삭 리스트 */
+.sentence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 540px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.sentence-item {
+  border-radius: 18px;
+  border: 1px solid #e4edfe;
+  background: #fbfdff;
+  padding: 15px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sentence-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sentence-index {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-blue-strong);
+  background: var(--bg-soft-blue);
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+}
+
+.sentence-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.sentence-tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-lavender-tint);
+  color: var(--accent-lavender-strong);
+}
+
+.sentence-tag--unchanged {
+  background: #eef6ff;
+  color: #4f86f7;
+}
+
+.sentence-before {
+  font-size: 13.5px;
+  color: #64748b;
+  background: #f3f6fc;
+  padding: 8px 12px;
+  border-radius: 12px;
+  line-height: 1.6;
+}
+
+.sentence-after {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  background: #eff6ff;
+  border: 1px solid #d5e6ff;
+  padding: 10px 12px;
+  border-radius: 12px;
+  line-height: 1.65;
+}
+
+.sentence-note {
+  font-size: 13px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.sentence-note::before {
+  content: "💡";
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* 수정 이유 리스트 */
+.reason-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.reason-item {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #f9fbff;
+  border: 1px solid #e4edfe;
+}
+
+.reason-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-lavender));
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.reason-content strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 3px;
+}
+
+.reason-content p {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* 개선 제안 리스트 */
+.suggestion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.suggestion-card {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f8faff 0%, #f9f6ff 100%);
+  border: 1px solid #e4e2fe;
+}
+
+.suggestion-badge {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent-lavender-strong);
+  background: #ffffff;
+  border: 1px solid #dfd5fe;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 6px;
+}
+
+.suggestion-card h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.suggestion-card p {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ===========================
+   모달 & 토스트
+   =========================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 41, 59, 0.35);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 100;
+}
+
+.modal-backdrop.is-hidden {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 520px;
+  background: #ffffff;
+  border: 1.5px solid var(--border-card);
+  border-radius: 26px;
+  padding: 24px;
+  box-shadow: 0 24px 60px -15px rgba(30, 41, 59, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.modal-card--wide {
+  max-width: 680px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-header h3 {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.modal-header p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-ice);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  background: var(--bg-soft-blue);
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field-group.is-hidden {
+  display: none;
+}
+
+.field-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.field-control {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-soft);
+  background: #fbfdff;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text-main);
+  outline: none;
+}
+
+.field-control:focus {
+  border-color: var(--accent-blue);
+  background: #ffffff;
+}
+
+.field-help {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* 최근 기록 리스트 */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.history-empty {
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.history-item {
+  border: 1.5px solid #e3edfe;
+  border-radius: 16px;
+  padding: 13px 16px;
+  background: #fafcff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.history-item:hover {
+  border-color: var(--accent-blue);
+  background: #f2f7ff;
+}
+
+.history-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--accent-lavender-strong);
+  font-weight: 700;
+}
+
+.history-item-preview {
+  font-size: 13.5px;
+  color: var(--text-main);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 토스트 */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 200;
+}
+
+.toast {
+  background: rgba(30, 41, 59, 0.92);
+  color: #ffffff;
+  padding: 12px 18px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.22);
+  animation: toastIn 0.25s ease;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 스크롤바 부드럽게 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f2f6ff;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c7d9fb;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a5c3fa;
+}
+
+/* 반응형 (좁은 창 대비) */
+@media (max-width: 1080px) {
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .results-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .compare-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 16px 14px 40px;
+  }
+
+  .type-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .action-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .analyze-btn {
+    width: 100%;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <!-- 은은한 파스텔 배경 장식 -->
+  <div class="bg-decoration" aria-hidden="true">
+    <div class="bg-blob bg-blob--blue"></div>
+    <div class="bg-blob bg-blob--lavender"></div>
+    <div class="bg-blob bg-blob--soft"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- 상단: 로고, 프로그램 이름, 간단한 소개 -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <!-- 둥글고 귀여운 라인 아이콘 로고 (만년필 + 반짝임) -->
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="30" height="30" rx="11" fill="url(#logoGrad)" fill-opacity="0.14" stroke="url(#logoGrad)" stroke-width="2" />
+            <path d="M12.5 23.5L14.2 17.8C14.4 17.2 14.7 16.7 15.2 16.2L21.9 9.5C22.8 8.6 24.3 8.6 25.2 9.5L26.5 10.8C27.4 11.7 27.4 13.2 26.5 14.1L19.8 20.8C19.3 21.3 18.8 21.6 18.2 21.8L12.5 23.5Z" stroke="#4F86F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19.8 11.6L24.4 16.2" stroke="#8B7CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M11 26.5H25" stroke="#8B7CF6" stroke-width="2" stroke-linecap="round"/>
+            <path d="M11 10.5V13.5M9.5 12H12.5" stroke="#60A5FA" stroke-width="1.8" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="3" y1="3" x2="33" y2="33" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#60A5FA"/>
+                <stop offset="1" stop-color="#A78BFA"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1 class="brand-name">글결 <span class="brand-ai-badge">AI</span></h1>
+            <span class="brand-tagline-pill">생활 밀착 글쓰기 해결사</span>
+          </div>
+          <p class="brand-desc">
+            메일, 민원, 사과·거절 메시지부터 자기소개서까지 — 전하기 애매하고 막막한 글을 상황과 상대방에 맞게 다듬어 드려요.
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-status-pill" id="engineStatusPill" title="현재 사용 중인 분석 엔진">
+          <span class="status-dot"></span>
+          <span id="engineStatusText">스마트 기본 분석 모드</span>
+        </div>
+        <button type="button" class="btn-ghost" id="openHistoryBtn" title="최근 분석 기록">
+          <svg class="icon" viewBox="0 0 24 24" fill="none">
+            <path d="M12 7V12L15 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4.5 12C4.5 7.85786 7.85786 4.5 12 4.5C16.1421 4.5 19.5 7.85786 19.5 12C19.5 16.1421 16.1421 19.5 12 19.5C9.3 19.5 6.95 18.07 5.63 15.93" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M4.5 7.5V11.5H8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>최근 기록</span>
+          <span class="badge-count" id="historyCount">0</span>
+        </button>
+        <button type="button" class="btn-soft-lavender" id="openApiModalBtn">
+          <svg class="icon" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3.5L13.9 8.1L18.5 10L13.9 11.9L12 16.5L10.1 11.9L5.5 10L10.1 8.1L12 3.5Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18.5 15.5L19.4 17.6L21.5 18.5L19.4 19.4L18.5 21.5L17.6 19.4L15.5 18.5L17.6 17.6L18.5 15.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>AI API 연결</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 메인 워크스페이스: PC 가로 화면 최적화 2단 그리드 -->
+    <main class="workspace-grid">
+      <!-- 왼쪽: 긴 글을 입력하는 넓은 편집 공간 -->
+      <section class="card editor-card" aria-labelledby="editorHeading">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <span class="icon-badge icon-badge--blue" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none">
+                <path d="M14.5 5.5L18.5 9.5M6 18L9.8 17.2C10.2 17.1 10.6 16.9 10.9 16.6L19.2 8.3C19.9 7.6 19.9 6.4 19.2 5.7L18.3 4.8C17.6 4.1 16.4 4.1 15.7 4.8L7.4 13.1C7.1 13.4 6.9 13.8 6.8 14.2L6 18Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M5 20.5H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <div>
+              <h2 id="editorHeading" class="card-title">내 글 작성 공간</h2>
+              <p class="card-subtitle">마음에 걸리거나 다듬고 싶은 글을 편하게 적어보세요</p>
+            </div>
+          </div>
+
+          <div class="editor-toolbar">
+            <button type="button" class="tool-btn" id="pasteBtn" title="클립보드에서 붙여넣기">
+              <svg class="icon" viewBox="0 0 24 24" fill="none">
+                <rect x="7" y="6" width="11" height="14" rx="3" stroke="currentColor" stroke-width="1.9"/>
+                <path d="M10 6V5C10 4.2 10.7 3.5 11.5 3.5H13.5C14.3 3.5 15 4.2 15 5V6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+              </svg>
+              <span>붙여넣기</span>
+            </button>
+            <button type="button" class="tool-btn" id="clearBtn" title="입력 내용 모두 지우기">
+              <svg class="icon" viewBox="0 0 24 24" fill="none">
+                <path d="M5.5 7.5H18.5M9.5 7.5V5.5C9.5 4.9 9.9 4.5 10.5 4.5H13.5C14.1 4.5 14.5 4.9 14.5 5.5V7.5M8 7.5L8.7 17.6C8.8 18.7 9.7 19.5 10.8 19.5H13.2C14.3 19.5 15.2 18.7 15.3 17.6L16 7.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>지우기</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 일상 속 불편 해결 예시 빠른 불러오기 -->
+        <div class="presets-bar">
+          <span class="presets-label">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none">
+              <path d="M9.5 18H14.5M10.2 21H13.8M12 3.5C8.96 3.5 6.5 5.96 6.5 9C6.5 11.02 7.59 12.79 9.21 13.74C9.7 14.03 10 14.55 10 15.12V15.5H14V15.12C14 14.55 14.3 14.03 14.79 13.74C16.41 12.79 17.5 11.02 17.5 9C17.5 5.96 15.04 3.5 12 3.5Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            생활 상황 예시:
+          </span>
+          <div class="preset-chips" id="presetChips">
+            <button type="button" class="preset-chip" data-preset="noise">층간소음 정중한 쪽지</button>
+            <button type="button" class="preset-chip" data-preset="refund">환불·교환 문의</button>
+            <button type="button" class="preset-chip" data-preset="email">교수님·상사 메일</button>
+            <button type="button" class="preset-chip" data-preset="decline">부담스러운 부탁 거절</button>
+            <button type="button" class="preset-chip" data-preset="intro">자기소개서 다듬기</button>
+          </div>
+        </div>
+
+        <div class="textarea-wrapper">
+          <textarea
+            id="sourceText"
+            class="editor-textarea"
+            placeholder="여기에 다듬고 싶은 긴 글이나 메모를 입력해 주세요.&#10;&#10;예시:&#10;• 감정이 앞서서 쓰기 어려운 민원이나 항의 글&#10;• 예의 있게 보내야 하는 교수님·거래처·상사 메일&#10;• 거절하거나 사과해야 해서 표현이 조심스러운 메시지&#10;• 문장이 길어지거나 어색하게 느껴지는 자기소개서·보고서"
+            spellcheck="false"
+          ></textarea>
+        </div>
+
+        <div class="editor-footer">
+          <div class="stats-group">
+            <span class="stat-pill">공백 포함 <strong id="charCountWithSpace">0</strong>자</span>
+            <span class="stat-pill">공백 제외 <strong id="charCountNoSpace">0</strong>자</span>
+            <span class="stat-pill">문장 <strong id="sentenceCount">0</strong>개</span>
+            <span class="stat-pill">읽기 시간 약 <strong id="readTime">0</strong>초</span>
+          </div>
+          <span class="editor-hint">Ctrl + Enter로 바로 분석</span>
+        </div>
+      </section>
+
+      <!-- 오른쪽: 글 종류, 글 스타일, 분석 기능 선택 -->
+      <aside class="card options-card" aria-labelledby="optionsHeading">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <span class="icon-badge icon-badge--lavender" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none">
+                <path d="M5 7H14M18 7H19M5 12H8M12 12H19M5 17H15M19 17H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="2"/>
+                <circle cx="10" cy="12" r="2" stroke="currentColor" stroke-width="2"/>
+                <circle cx="17" cy="17" r="2" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </span>
+            <div>
+              <h2 id="optionsHeading" class="card-title">맞춤 설정</h2>
+              <p class="card-subtitle">글의 목적과 원하는 분위기, 점검 항목을 골라주세요</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. 글 종류 선택 -->
+        <div class="option-section">
+          <div class="option-label-row">
+            <span class="option-label">1. 글 종류</span>
+            <span class="option-required">1개 선택</span>
+          </div>
+          <div class="type-grid" id="docTypeGroup" role="radiogroup" aria-label="글 종류">
+            <button type="button" class="choice-card is-selected" data-value="complaint" role="radio" aria-checked="true">
+              <span class="choice-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M5 8.5C5 6.84 6.34 5.5 8 5.5H16C17.66 5.5 19 6.84 19 8.5V14.5C19 16.16 17.66 17.5 16 17.5H10L6 20V17.2C5.38 16.65 5 15.62 5 14.5V8.5Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M9 10.5H15M9 13.5H12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="choice-text">
+                <strong>민원·문의·부탁</strong>
+                <small>환불, 층간소음, 요청</small>
+              </span>
+            </button>
+
+            <button type="button" class="choice-card" data-value="email" role="radio" aria-checked="false">
+              <span class="choice-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect x="3.5" y="5.5" width="17" height="13" rx="3.5" stroke="currentColor" stroke-width="1.9"/>
+                  <path d="M5 8L10.9 12.2C11.56 12.67 12.44 12.67 13.1 12.2L19 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="choice-text">
+                <strong>업무·학교 메일</strong>
+                <small>교수님, 상사, 거래처</small>
+              </span>
+            </button>
+
+            <button type="button" class="choice-card" data-value="message" role="radio" aria-checked="false">
+              <span class="choice-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M7.5 12.5C7.5 12.5 9 15 12 15C15 15 16.5 12.5 16.5 12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                  <circle cx="9.2" cy="9.5" r="1" fill="currentColor"/>
+                  <circle cx="14.8" cy="9.5" r="1" fill="currentColor"/>
+                  <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9"/>
+                </svg>
+              </span>
+              <span class="choice-text">
+                <strong>일상 톡·거절·사과</strong>
+                <small>지인, 모임, 배려 소통</small>
+              </span>
+            </button>
+
+            <button type="button" class="choice-card" data-value="essay" role="radio" aria-checked="false">
+              <span class="choice-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M6.5 4.5H14.5L18.5 8.5V18.5C18.5 19.6 17.6 20.5 16.5 20.5H6.5C5.4 20.5 4.5 19.6 4.5 18.5V6.5C4.5 5.4 5.4 4.5 6.5 4.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                  <path d="M14 4.5V9H18.5M8.5 13H14.5M8.5 16.5H12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="choice-text">
+                <strong>자기소개서·지원서</strong>
+                <small>취업, 대외활동, 에세이</small>
+              </span>
+            </button>
+
+            <button type="button" class="choice-card" data-value="report" role="radio" aria-checked="false">
+              <span class="choice-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect x="4.5" y="4.5" width="15" height="15" rx="3.5" stroke="currentColor" stroke-width="1.9"/>
+                  <path d="M8.5 14.5V11.5M12 14.5V8.5M15.5 14.5V10.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="choice-text">
+                <strong>보고서·기획안</strong>
+                <small>요약, 제안서, 발표문</small>
+              </span>
+            </button>
+
+            <button type="button" class="choice-card" data-value="community" role="radio" aria-checked="false">
+              <span class="choice-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 4.5L14.2 9L19.2 9.7L15.6 13.2L16.5 18.2L12 15.8L7.5 18.2L8.4 13.2L4.8 9.7L9.8 9L12 4.5Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="choice-text">
+                <strong>공지·커뮤니티·SNS</strong>
+                <small>동네 카페, 안내글, 후기</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. 글 스타일 선택 -->
+        <div class="option-section">
+          <div class="option-label-row">
+            <span class="option-label">2. 글 스타일 (어조)</span>
+            <span class="option-required">1개 선택</span>
+          </div>
+          <div class="style-chips" id="docStyleGroup" role="radiogroup" aria-label="글 스타일">
+            <button type="button" class="pill-chip" data-value="none" role="radio" aria-checked="false">
+              <span class="chip-dot"></span>스타일 없음
+            </button>
+            <button type="button" class="pill-chip is-selected" data-value="polite" role="radio" aria-checked="true">
+              <span class="chip-dot"></span>정중하고 격식 있게
+            </button>
+            <button type="button" class="pill-chip" data-value="friendly" role="radio" aria-checked="false">
+              <span class="chip-dot"></span>부드럽고 친근하게
+            </button>
+            <button type="button" class="pill-chip" data-value="concise" role="radio" aria-checked="false">
+              <span class="chip-dot"></span>간결하고 명확하게
+            </button>
+            <button type="button" class="pill-chip" data-value="persuasive" role="radio" aria-checked="false">
+              <span class="chip-dot"></span>논리적이고 설득력 있게
+            </button>
+            <button type="button" class="pill-chip" data-value="warm" role="radio" aria-checked="false">
+              <span class="chip-dot"></span>따뜻하고 배려 있게
+            </button>
+          </div>
+          <p class="style-hint" id="styleHintText">원하는 스타일을 누르면 내 문장이 해당 어조에 맞게 다듬어져요.</p>
+        </div>
+
+        <!-- 3. 분석 기능 선택 -->
+        <div class="option-section">
+          <div class="option-label-row">
+            <span class="option-label">3. 분석 기능 선택</span>
+            <button type="button" class="text-action-btn" id="toggleAllFeaturesBtn">전체 선택</button>
+          </div>
+          <div class="feature-list" id="analysisFeatureGroup">
+            <label class="feature-item is-checked">
+              <input type="checkbox" name="feature" value="spelling" checked />
+              <span class="feature-check" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none">
+                  <path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="feature-info">
+                <strong>맞춤법·띄어쓰기 교정</strong>
+                <small>오탈자, 혼동하기 쉬운 표현 바로잡기</small>
+              </span>
+            </label>
+
+            <label class="feature-item is-checked">
+              <input type="checkbox" name="feature" value="flow" checked />
+              <span class="feature-check" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none">
+                  <path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="feature-info">
+                <strong>문맥·문장력 다듬기</strong>
+                <small>어색한 번역투, 호응 오류 자연스럽게 연결</small>
+              </span>
+            </label>
+
+            <label class="feature-item is-checked">
+              <input type="checkbox" name="feature" value="tone" checked />
+              <span class="feature-check" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none">
+                  <path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="feature-info">
+                <strong>상황별 어조·매너 조정</strong>
+                <small>감정적·투박한 말투를 상황에 맞게 완화</small>
+              </span>
+            </label>
+
+            <label class="feature-item is-checked">
+              <input type="checkbox" name="feature" value="conciseness" checked />
+              <span class="feature-check" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none">
+                  <path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="feature-info">
+                <strong>중복·군더더기 줄이기</strong>
+                <small>불필요한 수식어를 덜어내고 핵심 부각</small>
+              </span>
+            </label>
+
+            <label class="feature-item">
+              <input type="checkbox" name="feature" value="structure" />
+              <span class="feature-check" aria-hidden="true">
+                <svg viewBox="0 0 16 16" fill="none">
+                  <path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="feature-info">
+                <strong>가독성·문단 구조 개선</strong>
+                <small>긴 문장 나누기 및 핵심 문단 배치 제안</small>
+              </span>
+            </label>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 하단: AI 분석 버튼 영역 -->
+    <section class="action-bar" aria-label="AI 분석 실행">
+      <div class="selection-summary">
+        <span class="summary-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none">
+            <path d="M4.5 12C4.5 7.86 7.86 4.5 12 4.5C16.14 4.5 19.5 7.86 19.5 12C19.5 16.14 16.14 19.5 12 19.5C7.86 19.5 4.5 16.14 4.5 12Z" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M9.5 12.2L11.2 13.9L14.8 10.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="summary-text">
+          <span class="summary-label">현재 선택된 분석 조건</span>
+          <strong id="selectionSummaryText">민원·문의·부탁 · 정중하고 격식 있게 · 4개 기능 적용</strong>
+        </div>
+      </div>
+
+      <button type="button" class="analyze-btn" id="analyzeBtn">
+        <span class="analyze-btn-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L14.2 8.5L19.8 10.7L14.2 12.9L12 18.5L9.8 12.9L4.2 10.7L9.8 8.5L12 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19 16L19.8 18L21.8 18.8L19.8 19.6L19 21.6L18.2 19.6L16.2 18.8L18.2 18L19 16Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="analyze-btn-label" id="analyzeBtnLabel">AI 분석하기</span>
+      </button>
+    </section>
+
+    <!-- 분석 결과 영역 -->
+    <section class="results-section is-hidden" id="resultsSection" aria-live="polite">
+      <div class="results-header-card">
+        <div class="results-title-group">
+          <span class="icon-badge icon-badge--gradient" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none">
+              <path d="M9 12.5L11 14.5L15.5 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 3.5C7.3 3.5 3.5 7.3 3.5 12C3.5 16.7 7.3 20.5 12 20.5C16.7 20.5 20.5 16.7 20.5 12C20.5 7.3 16.7 3.5 12 3.5Z" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          <div>
+            <h2 class="results-title">AI 글쓰기 분석 리포트</h2>
+            <p class="results-meta" id="resultsMeta">문장별 첨삭과 수정본, 이유, 개선 제안을 확인해 보세요.</p>
+          </div>
+        </div>
+
+        <div class="results-kpi-row">
+          <div class="kpi-pill">
+            <span>다듬은 문장</span>
+            <strong id="kpiChangedCount">0개</strong>
+          </div>
+          <div class="kpi-pill kpi-pill--lavender">
+            <span>전달력 점수</span>
+            <strong id="kpiScore">-</strong>
+          </div>
+          <div class="results-tabs" role="tablist" aria-label="분석 결과 보기 방식">
+            <button type="button" class="tab-btn is-active" data-view="all" role="tab" aria-selected="true">전체 한눈에 보기</button>
+            <button type="button" class="tab-btn" data-view="sentences" role="tab" aria-selected="false">문장별 첨삭</button>
+            <button type="button" class="tab-btn" data-view="full" role="tab" aria-selected="false">전체 수정본</button>
+            <button type="button" class="tab-btn" data-view="reasons" role="tab" aria-selected="false">수정 이유</button>
+            <button type="button" class="tab-btn" data-view="suggestions" role="tab" aria-selected="false">개선 제안</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 결과 2x2 와이드 그리드 (PC 가로 최적화) -->
+      <div class="results-grid" id="resultsGrid">
+        <!-- 1. 수정 전·후 비교 & 전체 수정본 -->
+        <article class="card result-card result-card--full" data-panel="full" id="fullComparisonCard">
+          <div class="result-card-head">
+            <div class="result-card-title">
+              <span class="mini-icon mini-icon--blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M7 5.5H17C18.1 5.5 19 6.4 19 7.5V17.5C19 18.6 18.1 19.5 17 19.5H7C5.9 19.5 5 18.6 5 17.5V7.5C5 6.4 5.9 5.5 7 5.5Z" stroke="currentColor" stroke-width="1.9"/>
+                  <path d="M8.5 10H15.5M8.5 13.5H15.5M8.5 17H12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <h3>수정 전 · 후 비교 & 전체 수정본</h3>
+            </div>
+            <div class="result-card-actions">
+              <div class="compare-mode-group" id="compareModeGroup" role="group" aria-label="비교 보기 방식">
+                <button type="button" class="compare-mode-btn is-active" data-mode="split">전·후 나란히</button>
+                <button type="button" class="compare-mode-btn" data-mode="inline">변경점 인라인</button>
+                <button type="button" class="compare-mode-btn" data-mode="clean">수정본만</button>
+              </div>
+              <button type="button" class="btn-pill-sm" id="applyRevisedBtn" title="수정본을 왼쪽 편집기에 바로 적용">
+                편집기에 적용
+              </button>
+              <button type="button" class="btn-pill-sm btn-pill-sm--primary" id="copyRevisedBtn">
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none">
+                  <rect x="8" y="8" width="11" height="12" rx="2.5" stroke="currentColor" stroke-width="2"/>
+                  <path d="M16 8V6.5C16 5.4 15.1 4.5 14 4.5H6.5C5.4 4.5 4.5 5.4 4.5 6.5V15C4.5 16.1 5.4 17 6.5 17H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>복사하기</span>
+              </button>
+            </div>
+          </div>
+          <div class="compare-grid" id="revisedCompareGrid">
+            <div class="compare-pane compare-pane--before">
+              <div class="compare-pane-head">
+                <span class="compare-pane-badge compare-pane-badge--before">수정 전 (원문)</span>
+              </div>
+              <div class="compare-pane-body" id="beforeCompareBody"></div>
+            </div>
+            <div class="compare-pane compare-pane--after">
+              <div class="compare-pane-head">
+                <span class="compare-pane-badge compare-pane-badge--after">수정 후 (적용본)</span>
+                <span class="compare-pane-style" id="afterCompareStyleLabel"></span>
+              </div>
+              <div class="compare-pane-body" id="afterCompareBody"></div>
+            </div>
+          </div>
+          <div class="revised-output is-hidden" id="revisedOutput" style="display: none;"></div>
+        </article>
+
+        <!-- 2. 문장별 첨삭 -->
+        <article class="card result-card result-card--sentences" data-panel="sentences">
+          <div class="result-card-head">
+            <div class="result-card-title">
+              <span class="mini-icon mini-icon--lavender" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4.5 7.5H19.5M4.5 12.5H14.5M4.5 17.5H11.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M16.5 15.5L18 17L21 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <h3>문장별 첨삭</h3>
+            </div>
+            <span class="result-count-badge" id="sentenceBadge">0건</span>
+          </div>
+          <div class="sentence-list" id="sentenceReviewList"></div>
+        </article>
+
+        <!-- 3. 수정 이유 -->
+        <article class="card result-card result-card--reasons" data-panel="reasons">
+          <div class="result-card-head">
+            <div class="result-card-title">
+              <span class="mini-icon mini-icon--blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9"/>
+                  <path d="M12 11V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="12" cy="8" r="1" fill="currentColor"/>
+                </svg>
+              </span>
+              <h3>수정 이유</h3>
+            </div>
+          </div>
+          <ul class="reason-list" id="reasonList"></ul>
+        </article>
+
+        <!-- 4. 개선 제안 -->
+        <article class="card result-card result-card--suggestions" data-panel="suggestions">
+          <div class="result-card-head">
+            <div class="result-card-title">
+              <span class="mini-icon mini-icon--lavender" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M9.5 18H14.5M10.2 21H13.8M12 3.5C8.96 3.5 6.5 5.96 6.5 9C6.5 11.02 7.59 12.79 9.21 13.74C9.7 14.03 10 14.55 10 15.12V15.5H14V15.12C14 14.55 14.3 14.03 14.79 13.74C16.41 12.79 17.5 11.02 17.5 9C17.5 5.96 15.04 3.5 12 3.5Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <h3>생활 맞춤 개선 제안</h3>
+            </div>
+          </div>
+          <div class="suggestion-list" id="suggestionList"></div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- AI API 연결 설정 모달 (선택 사항) -->
+  <div class="modal-backdrop is-hidden" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="icon-badge icon-badge--lavender" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3.5L13.9 8.1L18.5 10L13.9 11.9L12 16.5L10.1 11.9L5.5 10L10.1 8.1L12 3.5Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <div>
+            <h3 id="apiModalTitle">AI 분석 엔진 설정</h3>
+            <p>기본 내장 엔진으로 바로 쓰거나, 직접 보유한 AI API 키를 연결할 수 있어요.</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="closeApiModalBtn" aria-label="닫기">
+          <svg class="icon" viewBox="0 0 24 24" fill="none">
+            <path d="M7 7L17 17M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label" for="engineProvider">분석 엔진 선택</label>
+          <select id="engineProvider" class="field-control">
+            <option value="local">스마트 기본 분석 엔진 (API 키 불필요 · 무료 내장)</option>
+            <option value="gemini">Google Gemini API (고급 문맥 교정)</option>
+            <option value="openai">OpenAI GPT API (고급 문맥 교정)</option>
+          </select>
+        </div>
+
+        <div class="field-group is-hidden" id="apiKeyGroup">
+          <label class="field-label" for="apiKeyInput">API Key (브라우저 로컬에만 안전하게 저장됩니다)</label>
+          <input type="password" id="apiKeyInput" class="field-control" placeholder="API 키를 입력해 주세요" autocomplete="off" />
+          <p class="field-help">키는 서버로 전송되지 않고 현재 브라우저의 localStorage에만 보관됩니다.</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" id="resetApiBtn">기본 모드로 초기화</button>
+        <button type="button" class="btn-primary-round" id="saveApiBtn">설정 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 최근 기록 서랍 모달 -->
+  <div class="modal-backdrop is-hidden" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-card modal-card--wide">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="icon-badge icon-badge--blue" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none">
+              <path d="M12 7V12L15 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          <div>
+            <h3 id="historyModalTitle">최근 분석 기록</h3>
+            <p>방금 다듬었던 글을 다시 불러올 수 있어요 (최대 8개 저장).</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="closeHistoryModalBtn" aria-label="닫기">
+          <svg class="icon" viewBox="0 0 24 24" fill="none">
+            <path d="M7 7L17 17M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="history-list" id="historyList"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" id="clearHistoryBtn">기록 전체 삭제</button>
+        <button type="button" class="btn-primary-round" id="closeHistoryFooterBtn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+(() => {
+  'use strict';
+
+  /* ===========================
+     생활 불편 해결 예시 프리셋
+     =========================== */
+  const PRESETS = {
+    noise: {
+      docType: 'complaint',
+      docStyle: 'polite',
+      text: `안녕하세요 아랫집 사람인데요. 요즘 밤 11시만 넘으면 위에서 쿵쿵거리는 발소리랑 의자 끄는 소리가 너무 크게 들려서 잠을 잘수가 없어요. 몇일 전에도 참았는데 진짜 너무 시끄럽고 스트레스 받네요. 애들이 뛰는것 같은데 밤에는 매트 좀 깔고 조심해주셔야 할거 같아요. 서로 얼굴 붉히기 싫으니까 꼭 좀 신경써주세요.`
+    },
+    refund: {
+      docType: 'complaint',
+      docStyle: 'persuasive',
+      text: `저번주 화요일에 주문한 무선 청소기가 오늘 왔는데 박스를 열어보니까 본체에 기스가 나있고 전원 버튼도 안되요. 새제품 산건데 이런 불량품이 와서 어이없고 기분이 안좋네요. 사용도 안했는데 교환이나 환불 처리 빨리 해주세요. 사진도 찍어뒀으니까 확인해보고 오늘 안에 연락바랍니다.`
+    },
+    email: {
+      docType: 'email',
+      docStyle: 'polite',
+      text: `교수님 안녕하세요 저 3학년 김민수입니다. 다름이 아니라 내일 수업에 개인적인 사정이 생겨서 출석을 못할것 같아요. 혹시 출석 인정이 되나요? 과제나 수업 자료는 친구한테 받아서 꼭 챙겨볼께요. 죄송하지만 확인 한번 부탁드려요.`
+    },
+    decline: {
+      docType: 'message',
+      docStyle: 'warm',
+      text: `민지야 미안한데 이번 주말에 너가 부탁한 이사 도와주는거 못갈것 같아. 나도 가고싶긴 한데 그날 갑자기 가족 행사가 잡혀서 시간이 안되네. 전에 약속했는데 진짜 미안해. 다음주에 시간될때 밥이라도 내가 살게!`
+    },
+    intro: {
+      docType: 'essay',
+      docStyle: 'persuasive',
+      text: `저는 대학교 시절에 동아리 회장을 하면서 여러가지 활동을 진행했습니다. 처음에는 팀원들끼리 의견이 안맞아서 힘든 점도 많이 있었지만 제가 중간에서 이야기를 잘 들어주고 조율해서 문제를 해결할수 있었습니다. 이런 경험을 통해서 소통 능력이 많이 길러진것 같고 회사에 들어가서도 열심히 일하겠습니다.`
+    }
+  };
+
+  const DOC_TYPE_LABELS = {
+    complaint: '민원·문의·부탁',
+    email: '업무·학교 메일',
+    message: '일상 톡·거절·사과',
+    essay: '자기소개서·지원서',
+    report: '보고서·기획안',
+    community: '공지·커뮤니티·SNS'
+  };
+
+  const DOC_STYLE_LABELS = {
+    none: '스타일 없음 (맞춤법·띄어쓰기만)',
+    polite: '정중하고 격식 있게',
+    friendly: '부드럽고 친근하게',
+    concise: '간결하고 명확하게',
+    persuasive: '논리적이고 설득력 있게',
+    warm: '따뜻하고 배려 있게'
+  };
+
+  const FEATURE_LABELS = {
+    spelling: '맞춤법·띄어쓰기',
+    flow: '문맥·문장력',
+    tone: '어조·매너 조정',
+    conciseness: '군더더기 줄이기',
+    structure: '가독성·구조 개선'
+  };
+
+  const STORAGE_KEY_API = 'geulgyeol_api_settings_v1';
+  const STORAGE_KEY_HISTORY = 'geulgyeol_history_v1';
+
+  /* ===========================
+     상태 & DOM 참조
+     =========================== */
+  const state = {
+    docType: 'complaint',
+    docStyle: 'polite',
+    features: new Set(['spelling', 'flow', 'tone', 'conciseness']),
+    currentResult: null,
+    activeView: 'all',
+    compareMode: 'split',
+    apiSettings: loadApiSettings(),
+    history: loadHistory()
+  };
+
+  const dom = {
+    sourceText: document.getElementById('sourceText'),
+    charCountWithSpace: document.getElementById('charCountWithSpace'),
+    charCountNoSpace: document.getElementById('charCountNoSpace'),
+    sentenceCount: document.getElementById('sentenceCount'),
+    readTime: document.getElementById('readTime'),
+    presetChips: document.getElementById('presetChips'),
+    pasteBtn: document.getElementById('pasteBtn'),
+    clearBtn: document.getElementById('clearBtn'),
+
+    docTypeGroup: document.getElementById('docTypeGroup'),
+    docStyleGroup: document.getElementById('docStyleGroup'),
+    styleHintText: document.getElementById('styleHintText'),
+    analysisFeatureGroup: document.getElementById('analysisFeatureGroup'),
+    toggleAllFeaturesBtn: document.getElementById('toggleAllFeaturesBtn'),
+    selectionSummaryText: document.getElementById('selectionSummaryText'),
+
+    analyzeBtn: document.getElementById('analyzeBtn'),
+    analyzeBtnLabel: document.getElementById('analyzeBtnLabel'),
+
+    resultsSection: document.getElementById('resultsSection'),
+    resultsMeta: document.getElementById('resultsMeta'),
+    kpiChangedCount: document.getElementById('kpiChangedCount'),
+    kpiScore: document.getElementById('kpiScore'),
+    resultsGrid: document.getElementById('resultsGrid'),
+    fullComparisonCard: document.getElementById('fullComparisonCard'),
+    compareModeGroup: document.getElementById('compareModeGroup'),
+    revisedCompareGrid: document.getElementById('revisedCompareGrid'),
+    beforeCompareBody: document.getElementById('beforeCompareBody'),
+    afterCompareBody: document.getElementById('afterCompareBody'),
+    afterCompareStyleLabel: document.getElementById('afterCompareStyleLabel'),
+    revisedOutput: document.getElementById('revisedOutput'),
+    sentenceReviewList: document.getElementById('sentenceReviewList'),
+    sentenceBadge: document.getElementById('sentenceBadge'),
+    reasonList: document.getElementById('reasonList'),
+    suggestionList: document.getElementById('suggestionList'),
+
+    copyRevisedBtn: document.getElementById('copyRevisedBtn'),
+    applyRevisedBtn: document.getElementById('applyRevisedBtn'),
+
+    engineStatusPill: document.getElementById('engineStatusPill'),
+    engineStatusText: document.getElementById('engineStatusText'),
+    openApiModalBtn: document.getElementById('openApiModalBtn'),
+    apiModal: document.getElementById('apiModal'),
+    closeApiModalBtn: document.getElementById('closeApiModalBtn'),
+    engineProvider: document.getElementById('engineProvider'),
+    apiKeyGroup: document.getElementById('apiKeyGroup'),
+    apiKeyInput: document.getElementById('apiKeyInput'),
+    saveApiBtn: document.getElementById('saveApiBtn'),
+    resetApiBtn: document.getElementById('resetApiBtn'),
+
+    openHistoryBtn: document.getElementById('openHistoryBtn'),
+    historyCount: document.getElementById('historyCount'),
+    historyModal: document.getElementById('historyModal'),
+    closeHistoryModalBtn: document.getElementById('closeHistoryModalBtn'),
+    closeHistoryFooterBtn: document.getElementById('closeHistoryFooterBtn'),
+    clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+    historyList: document.getElementById('historyList'),
+
+    toastContainer: document.getElementById('toastContainer')
+  };
+
+  /* ===========================
+     초기화 & 이벤트 바인딩
+     =========================== */
+  function init() {
+    updateEditorStats();
+    updateSelectionSummary();
+    updateEngineStatusUI();
+    updateHistoryBadge();
+    bindEvents();
+  }
+
+  function bindEvents() {
+    dom.sourceText.addEventListener('input', updateEditorStats);
+
+    // Ctrl + Enter / Cmd + Enter 단축키
+    dom.sourceText.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        handleAnalyze();
+      }
+    });
+
+    // 예시 프리셋 불러오기
+    dom.presetChips.addEventListener('click', (e) => {
+      const chip = e.target.closest('.preset-chip');
+      if (!chip) return;
+      const key = chip.dataset.preset;
+      const preset = PRESETS[key];
+      if (!preset) return;
+
+      dom.sourceText.value = preset.text;
+      selectDocType(preset.docType);
+      selectDocStyle(preset.docStyle);
+      updateEditorStats();
+      updateSelectionSummary();
+
+      document.querySelectorAll('.preset-chip').forEach((el) => el.classList.remove('is-active'));
+      chip.classList.add('is-active');
+      if (!dom.resultsSection.classList.contains('is-hidden')) {
+        runInstantUpdate();
+      } else {
+        showToast('생활 상황 예시를 불러왔어요. AI 분석하기를 누르거나 스타일을 골라보세요!');
+      }
+    });
+
+    // 붙여넣기 & 지우기
+    dom.pasteBtn.addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (!text) {
+          showToast('클립보드에 텍스트가 비어 있습니다.');
+          return;
+        }
+        dom.sourceText.value = text;
+        updateEditorStats();
+        showToast('클립보드 내용을 붙여넣었어요.');
+      } catch {
+        dom.sourceText.focus();
+        showToast('브라우저 보안 정책으로 자동 붙여넣기가 제한되어 Ctrl+V를 눌러주세요.');
+      }
+    });
+
+    dom.clearBtn.addEventListener('click', () => {
+      if (!dom.sourceText.value.trim()) return;
+      dom.sourceText.value = '';
+      document.querySelectorAll('.preset-chip').forEach((el) => el.classList.remove('is-active'));
+      updateEditorStats();
+      dom.sourceText.focus();
+      showToast('입력 내용을 깨끗하게 비웠어요.');
+    });
+
+    // 글 종류 선택
+    dom.docTypeGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.choice-card');
+      if (!btn) return;
+      selectDocType(btn.dataset.value);
+      updateSelectionSummary();
+      if (!dom.resultsSection.classList.contains('is-hidden') && dom.sourceText.value.trim()) {
+        runInstantUpdate();
+      }
+    });
+
+    // 글 스타일 선택 — 누르면 입력한 문장을 해당 스타일로 즉시 반영
+    dom.docStyleGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill-chip');
+      if (!btn) return;
+      selectDocStyle(btn.dataset.value);
+      updateSelectionSummary();
+      if (dom.sourceText.value.trim()) {
+        runInstantUpdate();
+      }
+    });
+
+    // 분석 기능 체크박스
+    dom.analysisFeatureGroup.addEventListener('change', (e) => {
+      const input = e.target.closest('input[type="checkbox"]');
+      if (!input) return;
+      const label = input.closest('.feature-item');
+      if (input.checked) {
+        state.features.add(input.value);
+        label.classList.add('is-checked');
+      } else {
+        state.features.delete(input.value);
+        label.classList.remove('is-checked');
+      }
+      syncToggleAllLabel();
+      updateSelectionSummary();
+      if (!dom.resultsSection.classList.contains('is-hidden') && dom.sourceText.value.trim() && state.features.size > 0) {
+        runInstantUpdate();
+      }
+    });
+
+    dom.toggleAllFeaturesBtn.addEventListener('click', () => {
+      const checkboxes = [...dom.analysisFeatureGroup.querySelectorAll('input[type="checkbox"]')];
+      const allChecked = checkboxes.every((cb) => cb.checked);
+      checkboxes.forEach((cb) => {
+        cb.checked = !allChecked;
+        cb.closest('.feature-item').classList.toggle('is-checked', !allChecked);
+        if (!allChecked) state.features.add(cb.value);
+        else state.features.delete(cb.value);
+      });
+      syncToggleAllLabel();
+      updateSelectionSummary();
+      if (!dom.resultsSection.classList.contains('is-hidden') && dom.sourceText.value.trim() && state.features.size > 0) {
+        runInstantUpdate();
+      }
+    });
+
+    // AI 분석 버튼
+    dom.analyzeBtn.addEventListener('click', () => handleAnalyze({ scrollToResults: true }));
+
+    // 결과 탭 전환
+    document.querySelector('.results-tabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('.tab-btn');
+      if (!tab) return;
+      state.activeView = tab.dataset.view;
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        const active = b === tab;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      applyResultViewFilter();
+    });
+
+    // 수정 전·후 비교 방식 전환
+    dom.compareModeGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.compare-mode-btn');
+      if (!btn) return;
+      state.compareMode = btn.dataset.mode;
+      dom.compareModeGroup.querySelectorAll('.compare-mode-btn').forEach((b) => {
+        b.classList.toggle('is-active', b === btn);
+      });
+      if (state.currentResult) {
+        renderRevisedText(state.currentResult);
+      }
+    });
+
+    // 수정본 복사 & 편집기 적용
+    dom.copyRevisedBtn.addEventListener('click', async () => {
+      if (!state.currentResult) return;
+      try {
+        await navigator.clipboard.writeText(state.currentResult.fullRevised);
+        showToast('전체 수정본이 클립보드에 복사되었어요!');
+      } catch {
+        showToast('복사에 실패했습니다. 텍스트를 직접 선택해 복사해 주세요.');
+      }
+    });
+
+    dom.applyRevisedBtn.addEventListener('click', () => {
+      if (!state.currentResult) return;
+      dom.sourceText.value = state.currentResult.fullRevised;
+      updateEditorStats();
+      showToast('수정본을 왼쪽 편집 공간에 적용했어요.');
+    });
+
+    // API 설정 모달
+    dom.openApiModalBtn.addEventListener('click', () => {
+      dom.engineProvider.value = state.apiSettings.provider;
+      dom.apiKeyInput.value = state.apiSettings.apiKey || '';
+      toggleApiKeyField();
+      dom.apiModal.classList.remove('is-hidden');
+    });
+
+    dom.closeApiModalBtn.addEventListener('click', () => dom.apiModal.classList.add('is-hidden'));
+    dom.apiModal.addEventListener('click', (e) => {
+      if (e.target === dom.apiModal) dom.apiModal.classList.add('is-hidden');
+    });
+
+    dom.engineProvider.addEventListener('change', toggleApiKeyField);
+
+    dom.saveApiBtn.addEventListener('click', () => {
+      const provider = dom.engineProvider.value;
+      const apiKey = dom.apiKeyInput.value.trim();
+      if (provider !== 'local' && !apiKey) {
+        showToast('외부 AI를 사용하려면 API 키를 입력해 주세요.');
+        dom.apiKeyInput.focus();
+        return;
+      }
+      state.apiSettings = { provider, apiKey };
+      localStorage.setItem(STORAGE_KEY_API, JSON.stringify(state.apiSettings));
+      updateEngineStatusUI();
+      dom.apiModal.classList.add('is-hidden');
+      showToast('AI 분석 엔진 설정이 저장되었어요.');
+    });
+
+    dom.resetApiBtn.addEventListener('click', () => {
+      state.apiSettings = { provider: 'local', apiKey: '' };
+      localStorage.removeItem(STORAGE_KEY_API);
+      dom.engineProvider.value = 'local';
+      dom.apiKeyInput.value = '';
+      toggleApiKeyField();
+      updateEngineStatusUI();
+      showToast('스마트 기본 분석 모드로 초기화되었어요.');
+    });
+
+    // 최근 기록 모달
+    dom.openHistoryBtn.addEventListener('click', () => {
+      renderHistoryModal();
+      dom.historyModal.classList.remove('is-hidden');
+    });
+    dom.closeHistoryModalBtn.addEventListener('click', () => dom.historyModal.classList.add('is-hidden'));
+    dom.closeHistoryFooterBtn.addEventListener('click', () => dom.historyModal.classList.add('is-hidden'));
+    dom.historyModal.addEventListener('click', (e) => {
+      if (e.target === dom.historyModal) dom.historyModal.classList.add('is-hidden');
+    });
+    dom.clearHistoryBtn.addEventListener('click', () => {
+      state.history = [];
+      localStorage.removeItem(STORAGE_KEY_HISTORY);
+      updateHistoryBadge();
+      renderHistoryModal();
+      showToast('최근 분석 기록을 모두 지웠어요.');
+    });
+  }
+
+  /* ===========================
+     UI 상태 동기화
+     =========================== */
+  function selectDocType(value) {
+    state.docType = value;
+    dom.docTypeGroup.querySelectorAll('.choice-card').forEach((btn) => {
+      const selected = btn.dataset.value === value;
+      btn.classList.toggle('is-selected', selected);
+      btn.setAttribute('aria-checked', String(selected));
+    });
+  }
+
+  function selectDocStyle(value) {
+    state.docStyle = value;
+    dom.docStyleGroup.querySelectorAll('.pill-chip').forEach((btn) => {
+      const selected = btn.dataset.value === value;
+      btn.classList.toggle('is-selected', selected);
+      btn.setAttribute('aria-checked', String(selected));
+    });
+    const isNone = value === 'none';
+    dom.styleHintText.textContent = isNone
+      ? '‘스타일 없음’ 선택 시 내 문장과 말투는 그대로 두고 맞춤법·띄어쓰기만 교정해요.'
+      : '원하는 스타일을 누르면 내 문장이 해당 어조에 맞게 즉시 다듬어져요.';
+    dom.styleHintText.classList.toggle('is-none-mode', isNone);
+  }
+
+  function syncToggleAllLabel() {
+    const total = dom.analysisFeatureGroup.querySelectorAll('input[type="checkbox"]').length;
+    dom.toggleAllFeaturesBtn.textContent = state.features.size === total ? '전체 해제' : '전체 선택';
+  }
+
+  function updateEditorStats() {
+    const text = dom.sourceText.value;
+    const withSpace = text.length;
+    const noSpace = text.replace(/\s/g, '').length;
+    const sentences = splitIntoSentences(text).length;
+    const readSeconds = noSpace === 0 ? 0 : Math.max(3, Math.ceil(noSpace / 7));
+
+    dom.charCountWithSpace.textContent = withSpace.toLocaleString();
+    dom.charCountNoSpace.textContent = noSpace.toLocaleString();
+    dom.sentenceCount.textContent = sentences.toLocaleString();
+    dom.readTime.textContent = readSeconds.toLocaleString();
+  }
+
+  function updateSelectionSummary() {
+    const typeLabel = DOC_TYPE_LABELS[state.docType];
+    const styleLabel = DOC_STYLE_LABELS[state.docStyle];
+    if (state.docStyle === 'none') {
+      dom.selectionSummaryText.textContent = `${styleLabel} · 원문 문장 유지`;
+      return;
+    }
+    const count = state.features.size;
+    dom.selectionSummaryText.textContent = `${typeLabel} · ${styleLabel} · ${count}개 기능 적용`;
+  }
+
+  function toggleApiKeyField() {
+    const isLocal = dom.engineProvider.value === 'local';
+    dom.apiKeyGroup.classList.toggle('is-hidden', isLocal);
+  }
+
+  function updateEngineStatusUI() {
+    const { provider, apiKey } = state.apiSettings;
+    if (provider === 'gemini' && apiKey) {
+      dom.engineStatusPill.classList.add('is-external');
+      dom.engineStatusText.textContent = 'Gemini AI 연결됨';
+    } else if (provider === 'openai' && apiKey) {
+      dom.engineStatusPill.classList.add('is-external');
+      dom.engineStatusText.textContent = 'OpenAI GPT 연결됨';
+    } else {
+      dom.engineStatusPill.classList.remove('is-external');
+      dom.engineStatusText.textContent = '스마트 기본 분석 모드';
+    }
+  }
+
+  /* ===========================
+     분석 실행
+     =========================== */
+  function runInstantUpdate() {
+    const rawText = dom.sourceText.value.trim();
+    if (!rawText) return;
+    if (state.docStyle !== 'none' && state.features.size === 0) return;
+
+    const result = runLocalAnalysis(rawText);
+    state.currentResult = {
+      ...result,
+      sourceText: rawText,
+      docType: state.docType,
+      docStyle: state.docStyle,
+      features: state.docStyle === 'none' ? ['spelling'] : [...state.features],
+      createdAt: new Date().toISOString()
+    };
+
+    renderResults(state.currentResult, { shouldScroll: false });
+    dom.fullComparisonCard.classList.remove('is-pulse');
+    void dom.fullComparisonCard.offsetWidth;
+    dom.fullComparisonCard.classList.add('is-pulse');
+  }
+
+  async function handleAnalyze({ scrollToResults = true } = {}) {
+    const rawText = dom.sourceText.value.trim();
+    if (!rawText) {
+      showToast('먼저 왼쪽 편집 공간에 분석할 글을 입력해 주세요.');
+      dom.sourceText.focus();
+      return;
+    }
+    if (state.docStyle !== 'none' && state.features.size === 0) {
+      showToast('최소 1개 이상의 분석 기능을 선택해 주세요.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      let result;
+      const { provider, apiKey } = state.apiSettings;
+      if (provider !== 'local' && apiKey) {
+        try {
+          result = await runExternalAiAnalysis(rawText, provider, apiKey);
+        } catch (err) {
+          console.warn('External AI failed, falling back to local engine:', err);
+          showToast('외부 API 호출에 실패해 스마트 기본 분석 엔진으로 전환했어요.');
+          result = await runLocalAnalysisWithDelay(rawText);
+        }
+      } else {
+        result = await runLocalAnalysisWithDelay(rawText);
+      }
+
+      state.currentResult = {
+        ...result,
+        sourceText: rawText,
+        docType: state.docType,
+        docStyle: state.docStyle,
+        features: state.docStyle === 'none' ? ['spelling'] : [...state.features],
+        createdAt: new Date().toISOString()
+      };
+
+      saveToHistory(state.currentResult);
+      renderResults(state.currentResult, { shouldScroll: scrollToResults });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function setLoading(isLoading) {
+    dom.analyzeBtn.disabled = isLoading;
+    dom.analyzeBtn.classList.toggle('is-loading', isLoading);
+    dom.analyzeBtnLabel.textContent = isLoading ? 'AI가 글을 다듬는 중...' : 'AI 분석하기';
+  }
+
+  function runLocalAnalysisWithDelay(text) {
+    return new Promise((resolve) => {
+      setTimeout(() => resolve(runLocalAnalysis(text)), 420);
+    });
+  }
+
+  /* ===========================
+     스마트 한국어 분석 엔진
+     =========================== */
+  function splitIntoSentences(text) {
+    const normalized = text.replace(/\r\n/g, '\n').trim();
+    if (!normalized) return [];
+    const lines = normalized.split('\n');
+    const sentences = [];
+    lines.forEach((line) => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      const parts = trimmed.match(/[^.!?]+[.!?]+|[^.!?]+$/g);
+      if (parts) {
+        parts.forEach((p) => {
+          const clean = p.trim();
+          if (clean) sentences.push(clean);
+        });
+      }
+    });
+    return sentences;
+  }
+
+  function runLocalAnalysis(rawText) {
+    const paragraphs = rawText
+      .replace(/\r\n/g, '\n')
+      .split(/\n+/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+
+    const docType = state.docType;
+    const docStyle = state.docStyle;
+    const isNoStyle = docStyle === 'none';
+    const features = isNoStyle ? new Set(['spelling']) : state.features;
+
+    const sentenceReviews = [];
+    const detectedCategories = new Set();
+    const revisedParagraphs = [];
+
+    paragraphs.forEach((para) => {
+      const rawSentences = para.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [para];
+      const revisedSentencesInPara = [];
+
+      rawSentences.forEach((rawS) => {
+        const original = rawS.trim();
+        if (!original) return;
+
+        const analyzed = transformSentence(original, { docType, docStyle, features });
+        analyzed.tags.forEach((t) => detectedCategories.add(t));
+        sentenceReviews.push({
+          original,
+          revised: analyzed.revised,
+          tags: analyzed.tags,
+          note: analyzed.note,
+          changed: normalizeCompare(original) !== normalizeCompare(analyzed.revised)
+        });
+        revisedSentencesInPara.push(analyzed.revised);
+      });
+
+      // 가독성·구조 개선 옵션이 켜져 있고 스타일 없음 모드가 아닐 때만 문단 분리
+      if (!isNoStyle && features.has('structure') && revisedSentencesInPara.length >= 3) {
+        const mid = Math.ceil(revisedSentencesInPara.length / 2);
+        revisedParagraphs.push(revisedSentencesInPara.slice(0, mid).join(' '));
+        revisedParagraphs.push(revisedSentencesInPara.slice(mid).join(' '));
+        detectedCategories.add('가독성·문단 분리');
+      } else {
+        revisedParagraphs.push(revisedSentencesInPara.join(' '));
+      }
+    });
+
+    // 글 종류·스타일에 맞는 도입/마무리 다듬기 (스타일 없음일 때는 원문 그대로 유지)
+    let fullRevised = revisedParagraphs.join('\n\n');
+    const framingInfo = isNoStyle
+      ? { text: fullRevised, addedNote: false }
+      : applyDocumentFraming(fullRevised, { docType, docStyle, features });
+    fullRevised = framingInfo.text;
+    if (framingInfo.addedNote) {
+      detectedCategories.add('글 구조 보완');
+    }
+
+    const score = computeClarityScore(sentenceReviews, rawText, features);
+    const reasons = buildReasons({
+      sentenceReviews,
+      detectedCategories,
+      docType,
+      docStyle,
+      features,
+      framingInfo
+    });
+    const suggestions = buildSuggestions({
+      rawText,
+      sentenceReviews,
+      docType,
+      docStyle,
+      features
+    });
+
+    return {
+      engine: '스마트 기본 분석 엔진',
+      fullRevised,
+      score,
+      sentences: sentenceReviews,
+      reasons,
+      suggestions
+    };
+  }
+
+  function normalizeCompare(str) {
+    return str.replace(/\s+/g, ' ').trim();
+  }
+
+  function hasBatchim(ch) {
+    if (!ch) return false;
+    const code = ch.charCodeAt(0);
+    if (code < 0xac00 || code > 0xd7a3) return false;
+    return (code - 0xac00) % 28 !== 0;
+  }
+
+  function transformSentence(sentence, { docType, docStyle, features }) {
+    let text = sentence;
+    const tags = [];
+    const notes = [];
+    const isNoStyle = docStyle === 'none';
+
+    // 1. 맞춤법·띄어쓰기 교정
+    if (features.has('spelling') || isNoStyle) {
+      const spellingRules = [
+        [/안\s*되요/g, '안 돼요', '‘안되요’ → ‘안 돼요’'],
+        [/안\s*되([^가-힣]|$)/g, '안 돼$1', '‘안되’ → ‘안 돼’'],
+        [/안\s*되서/g, '안 돼서', '‘안되서’ → ‘안 돼서’'],
+        [/되요/g, '돼요', '‘되요’ → ‘돼요’'],
+        [/되서/g, '돼서', '‘되서’ → ‘돼서’'],
+        [/몇일/g, '며칠', '‘몇일’ → ‘며칠’'],
+        [/어떻해/g, '어떻게 해', '‘어떻해’ → ‘어떻게 해’'],
+        [/어의없/g, '어이없', '‘어의없’ → ‘어이없’'],
+        [/역활/g, '역할', '‘역활’ → ‘역할’'],
+        [/일일히/g, '일일이', '‘일일히’ → ‘일일이’'],
+        [/틈틈히/g, '틈틈이', '‘틈틈히’ → ‘틈틈이’'],
+        [/깨끗히/g, '깨끗이', '‘깨끗히’ → ‘깨끗이’'],
+        [/오랫만/g, '오랜만', '‘오랫만’ → ‘오랜만’'],
+        [/금새/g, '금세', '‘금새’ → ‘금세’'],
+        [/바램/g, '바람', '‘바램’ → ‘바람’'],
+        [/설레임/g, '설렘', '‘설레임’ → ‘설렘’'],
+        [/왠일/g, '웬일', '‘왠일’ → ‘웬일’'],
+        [/할께요?/g, (m) => (m === '할께요' ? '할게요' : '할게'), '‘-ㄹ께’ → ‘-ㄹ게’'],
+        [/줄께요?/g, (m) => (m === '줄께요' ? '줄게요' : '줄게'), '‘-ㄹ께’ → ‘-ㄹ게’'],
+        [/갈께요?/g, (m) => (m === '갈께요' ? '갈게요' : '갈게'), '‘-ㄹ께’ → ‘-ㄹ게’'],
+        [/보낼께요?/g, (m) => (m === '보낼께요' ? '보낼게요' : '보낼게'), '‘-ㄹ께’ → ‘-ㄹ게’'],
+        [/([가-힣])수(가|는|도)?\s*(있|없)/g, (_, ch, p, v) => `${ch} 수${p || ''} ${v}`, '의존명사 ‘수’ 띄어쓰기'],
+        [/([가-힣])것\s*같/g, '$1 것 같', '의존명사 ‘것’ 띄어쓰기'],
+        [/([가-힣])거\s*같/g, '$1 것 같', '‘거 같’ → ‘것 같’ 다듬기'],
+        [/([가-힣])거야/g, '$1 거야', '의존명사 ‘거’ 띄어쓰기'],
+        [/저번주/g, '지난주', '‘저번주’ → ‘지난주’'],
+        [/다음주/g, '다음 주', '‘다음주’ 띄어쓰기'],
+        [/신경써/g, '신경 써', '‘신경써’ 띄어쓰기'],
+        [/연락바랍니다/g, '연락 바랍니다', '‘연락바랍니다’ 띄어쓰기'],
+        [/확인바랍니다/g, '확인 바랍니다', '‘확인바랍니다’ 띄어쓰기'],
+        [/확인해보고/g, '확인해 보고', '보조용언 띄어쓰기'],
+        [/기스가/g, '흠집(스크래치)이', '일본어 투 ‘기스’ → ‘흠집’'],
+        [/새제품/g, '새 제품', '‘새제품’ 띄어쓰기'],
+        [/산건데/g, '구매한 제품인데', '구어체 ‘산건데’ 정돈'],
+        [/너가/g, '네가', '‘너가’ → ‘네가’'],
+        [/안\s*맞아서/g, '맞지 않아', '부정 표현 띄어쓰기 및 다듬기'],
+        [/여러가지/g, '여러 가지', '‘여러가지’ 띄어쓰기'],
+        [/시간될때/g, '시간 될 때', '띄어쓰기 교정'],
+        [/가고싶긴/g, '가고 싶기는', '띄어쓰기 및 구어 정돈'],
+        [/못\s*갈것/g, '못 갈 것', '띄어쓰기 교정'],
+        [/부탁한\s*([가-힣]+)\s*도와주는거/g, '부탁한 $1 돕는 일', '어색한 명사화 정리'],
+        [/  +/g, ' ', '중복 공백 정리']
+      ];
+
+      const matchedSpell = [];
+      spellingRules.forEach(([regex, rep, desc]) => {
+        const next = text.replace(regex, rep);
+        if (next !== text) {
+          text = next;
+          matchedSpell.push(desc);
+        }
+      });
+
+      if (matchedSpell.length > 0) {
+        tags.push('맞춤법·띄어쓰기');
+        notes.push(matchedSpell.slice(0, 2).join(', ') + '을(를) 바로잡았어요.');
+      }
+    }
+
+    // ‘스타일 없음’ 선택 시 문장·어조는 원문 그대로 유지
+    if (isNoStyle) {
+      if (tags.length === 0) {
+        tags.push('원문 유지');
+        notes.push('맞춤법·띄어쓰기 오류가 없어 원래 문장을 그대로 유지했어요.');
+      }
+      return { revised: text, tags, note: notes.join(' ') };
+    }
+
+    // 2. 중복·군더더기 줄이기
+    if (features.has('conciseness')) {
+      const conciseRules = [
+        [/진짜 너무\s*/g, '매우 '],
+        [/정말 너무\s*/g, '크게 '],
+        [/너무 크게\s*/g, '크게 '],
+        [/개인적인 사정이 생겨서/g, '부득이한 개인 사정으로'],
+        [/다름이 아니라\s*/g, ''],
+        [/솔직히 말씀드리자면\s*/g, ''],
+        [/개인적으로는\s*/g, ''],
+        [/일단 먼저\s*/g, '우선 '],
+        [/많이 있었습니다/g, '있었습니다'],
+        [/많이 길러진 것 같고/g, '한층 성장했으며']
+      ];
+
+      let conciseChanged = false;
+      conciseRules.forEach(([regex, rep]) => {
+        const next = text.replace(regex, rep);
+        if (next !== text) {
+          text = next;
+          conciseChanged = true;
+        }
+      });
+      text = text.replace(/\s{2,}/g, ' ').trim();
+
+      if (conciseChanged) {
+        tags.push('군더더기 제거');
+        notes.push('불필요한 강조어나 군더더기 표현을 덜어내어 핵심이 선명해졌어요.');
+      }
+    }
+
+    // 3. 문맥·문장력 다듬기
+    if (features.has('flow')) {
+      const flowRules = [
+        [/안녕하세요\s*아랫집 사람인데요\./g, '안녕하세요, 아래층에 거주하고 있는 이웃입니다.'],
+        [/아랫집 사람인데요\./g, '아래층에 거주하고 있는 이웃입니다.'],
+        [/소리가 크게 들려서/g, '소음이 크게 울려'],
+        [/잠을 잘 수가 없어요/g, '수면에 큰 불편을 겪고 있습니다'],
+        [/참았는데/g, '참고 지냈으나'],
+        [/시끄럽고 스트레스 받네요/g, '생활에 어려움이 큽니다'],
+        [/애들이 뛰는 것 같은데/g, '아이들이 뛰는 소리 등으로 인해'],
+        [/서로 얼굴 붉히기 싫으니까/g, '서로 편한 이웃 관계를 유지할 수 있도록'],
+        [/박스를 열어보니까/g, '제품을 수령해 개봉해 보니'],
+        [/어이없고 기분이 안\s*좋네요/g, '적지 않은 불편과 아쉬움을 느끼고 있습니다'],
+        [/사용도 안\s*했는데/g, '아직 사용 전인 상태이므로'],
+        [/교수님 안녕하세요 저 3학년 김민수입니다\./g, '교수님, 안녕하십니까. 3학년 김민수입니다.'],
+        [/과제나 수업 자료는 친구한테 받아서 꼭 챙겨볼게요\./g, '결석한 수업의 자료와 과제는 동기에게 전달받아 빠짐없이 학습하겠습니다.'],
+        [/대학교 시절에/g, '대학 재학 시절'],
+        [/동아리 회장을 하면서/g, '동아리 회장을 맡아'],
+        [/활동을 진행했습니다/g, '프로젝트와 행사를 기획·운영했습니다'],
+        [/이야기를 잘 들어주고 조율해서/g, '각자의 의견을 경청하고 합리적인 절충안을 도출해'],
+        [/회사에 들어가서도 열심히 일하겠습니다/g, '입사 후에도 이러한 협업 역량을 바탕으로 팀의 목표 달성에 기여하겠습니다']
+      ];
+
+      let flowChanged = false;
+      flowRules.forEach(([regex, rep]) => {
+        const next = text.replace(regex, rep);
+        if (next !== text) {
+          text = next;
+          flowChanged = true;
+        }
+      });
+
+      if (flowChanged) {
+        tags.push('문장력·표현 개선');
+        notes.push('구어체나 추상적인 표현을 상황에 어울리는 자연스러운 문장으로 다듬었어요.');
+      }
+    }
+
+    // 4. 어조·매너 조정 (글 스타일에 맞춰 실제 문장 변환)
+    if (features.has('tone') || docStyle !== 'none') {
+      const toneResult = adjustToneByStyle(text, docType, docStyle);
+      if (toneResult.changed) {
+        text = toneResult.text;
+        tags.push('스타일·어조 반영');
+        notes.push(toneResult.note);
+      }
+    }
+
+    // 마침표 보정
+    if (!/[.!?]$/.test(text)) {
+      text += '.';
+    }
+
+    if (tags.length === 0) {
+      tags.push('원문 유지');
+      notes.push('문장의 의미와 어조가 이미 자연스러워 원문을 그대로 유지했어요.');
+    }
+
+    return {
+      revised: text,
+      tags,
+      note: notes.join(' ')
+    };
+  }
+
+  function adjustToneByStyle(sentence, docType, docStyle) {
+    let text = sentence;
+    let changed = false;
+    let note = '';
+
+    const applyRules = (rules) => {
+      rules.forEach(([regex, rep]) => {
+        const next = text.replace(regex, rep);
+        if (next !== text) {
+          text = next;
+          changed = true;
+        }
+      });
+    };
+
+    // 프리셋 내 직설 표현 완화
+    applyRules([
+      [/매트 좀 깔고 조심해\s*주셔야 할 것 같아요/g, '층간소음 매트 사용 및 늦은 시간대 배려를 부탁드리고자 합니다'],
+      [/꼭 좀 신경\s*써\s*주세요/g, '너그러운 배려와 협조를 부탁드립니다'],
+      [/교환이나 환불 처리 빨리 해주세요/g, '신속한 교환 또는 환불 절차를 진행해 주시기 바랍니다'],
+      [/확인해 보고 오늘 안에 연락 바랍니다/g, '확인 후 오늘 중으로 회신 주시면 감사하겠습니다'],
+      [/출석을 못\s*할 것 같아요/g, '부득이하게 출석하지 못하게 되었습니다'],
+      [/혹시 출석 인정이 되나요\?/g, '혹시 관련 증빙 제출 시 출석 인정이 가능한지 여쭙고 싶습니다.'],
+      [/죄송하지만 확인 한번 부탁드려요/g, '바쁘시겠지만 확인해 주시면 대단히 감사하겠습니다'],
+      [/미안한데/g, '정말 미안하지만'],
+      [/시간이 안\s*되네/g, '시간을 내기가 어렵게 되었어'],
+      [/진짜 미안해/g, '약속을 못 지켜서 진심으로 미안해'],
+      [/밥이라도 내가 살게!/g, '다음 주에 편한 날 내가 맛있는 식사 꼭 대접할게!']
+    ]);
+
+    if (docStyle === 'polite') {
+      applyRules([
+        [/(^|\s)나는(\s)/g, '$1저는$2'],
+        [/(^|\s)내가(\s)/g, '$1제가$2'],
+        [/(^|\s)내(\s)/g, '$1제$2'],
+        [/(^|\s)우리(\s)/g, '$1저희$2'],
+        [/(^|\s)좀(\s)/g, '$1조금$2'],
+        [/(^|\s)진짜(\s)/g, '$1정말$2'],
+        [/(^|\s)빨리(\s)/g, '$1신속히$2'],
+        [/할게요?(\.?)$/g, '하겠습니다$1'],
+        [/줄게요?(\.?)$/g, '드리겠습니다$1'],
+        [/갈게요?(\.?)$/g, '가겠습니다$1'],
+        [/볼게요?(\.?)$/g, '보겠습니다$1'],
+        [/보낼게요?(\.?)$/g, '보내드리겠습니다$1'],
+        [/해\s*주세요(\.?)$/g, '해 주시면 감사하겠습니다$1'],
+        [/해\s*줘요?(\.?)$/g, '해 주시면 감사하겠습니다$1'],
+        [/봐\s*주세요(\.?)$/g, '확인해 주시면 감사하겠습니다$1'],
+        [/말해\s*주세요(\.?)$/g, '말씀해 주시면 감사하겠습니다$1'],
+        [/주세요(\.?)$/g, '주시면 감사하겠습니다$1'],
+        [/부탁드려요(\.?)$/g, '부탁드립니다$1'],
+        [/부탁해요?(\.?)$/g, '부탁드립니다$1'],
+        [/미안해요?(\.?)$/g, '죄송합니다$1'],
+        [/고마워요?(\.?)$/g, '감사합니다$1'],
+        [/알겠어요?(\.?)$/g, '알겠습니다$1'],
+        [/싶어요?(\.?)$/g, '싶습니다$1'],
+        [/같아요?(\.?)$/g, '것으로 보입니다$1'],
+        [/있어요?(\.?)$/g, '있습니다$1'],
+        [/없어요?(\.?)$/g, '없습니다$1'],
+        [/돼요?(\.?)$/g, '됩니다$1'],
+        [/해요?(\.?)$/g, '합니다$1'],
+        [/좋아요?(\.?)$/g, '좋습니다$1'],
+        [/싫어요?(\.?)$/g, '어렵습니다$1'],
+        [/([가-힣])했어요?(\.?)$/g, '$1했습니다$2'],
+        [/([가-힣])됐어요?(\.?)$/g, '$1되었습니다$2'],
+        [/([가-힣])왔어요?(\.?)$/g, '$1왔습니다$2'],
+        [/([가-힣])갔어요?(\.?)$/g, '$1갔습니다$2'],
+        [/([가-힣])봤어요?(\.?)$/g, '$1보았습니다$2'],
+        [/([가-힣])었어요?(\.?)$/g, '$1었습니다$2'],
+        [/([가-힣])았어요?(\.?)$/g, '$1았습니다$2'],
+        [/([가-힣])(이에요|예요|이야|야)(\.?)$/g, '$1입니다$3'],
+        [/([가-힣]+)(인가요|나요|어요|아요|니)\?$/g, '$1인지 여쭙고 싶습니다.'],
+        [/([가-힣]+)네요(\.?)$/g, '$1습니다$2'],
+        [/거든요(\.?)$/g, '기 때문입니다$1'],
+        [/잖아요(\.?)$/g, '는 점 참고 부탁드립니다$1']
+      ]);
+      if (changed) {
+        note = '구어체·반말·부드러운 어미를 격식 있고 예의를 갖춘 ‘~습니다/감사하겠습니다’ 어조로 다듬었어요.';
+      }
+    } else if (docStyle === 'friendly') {
+      applyRules([
+        [/안녕하십니까/g, '안녕하세요'],
+        [/죄송합니다/g, '죄송해요'],
+        [/감사합니다/g, '감사해요'],
+        [/부탁드립니다/g, '부탁드려요'],
+        [/요청드립니다/g, '부탁드려요'],
+        [/바랍니다(\.?)$/g, '해주시면 좋겠어요$1'],
+        [/하겠습니다(\.?)$/g, '할게요$1'],
+        [/드리겠습니다(\.?)$/g, '드릴게요$1'],
+        [/가겠습니다(\.?)$/g, '갈게요$1'],
+        [/보겠습니다(\.?)$/g, '볼게요$1'],
+        [/([가-힣])입니다(\.?)$/g, (_, ch, dot) => `${ch}${hasBatchim(ch) ? '이에요' : '예요'}${dot}`],
+        [/있습니다(\.?)$/g, '있어요$1'],
+        [/없습니다(\.?)$/g, '없어요$1'],
+        [/됩니다(\.?)$/g, '돼요$1'],
+        [/([가-힣])합니다(\.?)$/g, '$1해요$2'],
+        [/싶습니다(\.?)$/g, '싶어요$1'],
+        [/좋습니다(\.?)$/g, '좋아요$1'],
+        [/어렵습니다(\.?)$/g, '조금 어려울 것 같아요$1'],
+        [/것으로 보입니다(\.?)$/g, '것 같아요$1'],
+        [/([가-힣])했습니다(\.?)$/g, '$1했어요$2'],
+        [/([가-힣])되었습니다(\.?)$/g, '$1됐어요$2'],
+        [/([가-힣])왔습니다(\.?)$/g, '$1왔어요$2'],
+        [/([가-힣])갔습니다(\.?)$/g, '$1갔어요$2'],
+        [/([가-힣])보았습니다(\.?)$/g, '$1봤어요$2'],
+        [/([가-힣])었습니다(\.?)$/g, '$1었어요$2'],
+        [/([가-힣])았습니다(\.?)$/g, '$1았어요$2'],
+        [/([가-힣])(이야|야)(\.?)$/g, (_, ch, __, dot) => `${ch}${hasBatchim(ch) ? '이에요' : '예요'}${dot}`],
+        [/할게(\.?)$/g, '할게요$1'],
+        [/줄게(\.?)$/g, '줄게요$1'],
+        [/갈게(\.?)$/g, '갈게요$1'],
+        [/볼게(\.?)$/g, '볼게요$1'],
+        [/보낼게(\.?)$/g, '보낼게요$1'],
+        [/해\s*줘(\.?)$/g, '해 주세요$1'],
+        [/미안해(\.?)$/g, '미안해요$1'],
+        [/고마워(\.?)$/g, '고마워요$1'],
+        [/같아(\.?)$/g, '같아요$1'],
+        [/있어(\.?)$/g, '있어요$1'],
+        [/없어(\.?)$/g, '없어요$1'],
+        [/했어(\.?)$/g, '했어요$1'],
+        [/해(\.?)$/g, '해요$1'],
+        [/([가-힣]+)입니까\?$/g, '$1인가요?']
+      ]);
+      if (changed) {
+        note = '딱딱한 격식체나 반말을 부드럽고 친근한 ‘~해요/드려요’ 말투로 자연스럽게 바꿨어요.';
+      }
+    } else if (docStyle === 'concise') {
+      applyRules([
+        [/(^|\s)(혹시|조금|다소|약간|매우|정말|진짜|아주|개인적으로|솔직히)\s+/g, '$1'],
+        [/해\s*주시면\s*감사하겠습니다/g, '부탁드립니다'],
+        [/해\s*주시기\s*바랍니다/g, '요청드립니다'],
+        [/주시면\s*감사하겠습니다/g, '부탁드립니다'],
+        [/어려움이\s*큽니다/g, '불편이 발생하고 있습니다'],
+        [/부탁드리고자\s*합니다/g, '요청드립니다'],
+        [/할\s*수\s*있을\s*것\s*같습니다/g, '할 수 있습니다'],
+        [/할\s*수\s*있을\s*것\s*같아요?/g, '할 수 있습니다'],
+        [/것으로\s*보입니다/g, '듯합니다'],
+        [/인\s*것\s*같습니다/g, '입니다'],
+        [/인\s*것\s*같아요?/g, '입니다'],
+        [/것\s*같아요?/g, '듯합니다'],
+        [/하지\s*못하게\s*되었습니다/g, '어렵습니다'],
+        [/적지\s*않은\s*불편과\s*아쉬움을\s*느끼고\s*있습니다/g, '불편이 큽니다'],
+        [/수면에\s*큰\s*불편을\s*겪고\s*있습니다/g, '수면에 방해가 됩니다'],
+        [/해\s*주세요(\.?)$/g, '부탁드립니다$1'],
+        [/([가-힣])해요(\.?)$/g, '$1합니다$2'],
+        [/([가-힣])했어요(\.?)$/g, '$1했습니다$2'],
+        [/([가-힣])돼요(\.?)$/g, '$1됩니다$2'],
+        [/([가-힣])있어요(\.?)$/g, '$1있습니다$2'],
+        [/([가-힣])없어요(\.?)$/g, '$1없습니다$2'],
+        [/([가-힣])(이에요|예요)(\.?)$/g, '$1입니다$3']
+      ]);
+      text = text.replace(/\s{2,}/g, ' ').trim();
+      if (changed) {
+        note = '완곡어와 수식어를 덜어내고 핵심 용건만 간결·명확하게 남겼어요.';
+      }
+    } else if (docStyle === 'persuasive') {
+      applyRules([
+        [/오늘\s*왔는데/g, '오늘 수령하였으나'],
+        [/전원\s*버튼도\s*안\s*돼요/g, '전원 버튼 역시 정상 작동하지 않는 상태입니다'],
+        [/불량품이\s*와서/g, '초기 불량 제품이 배송되어'],
+        [/(^|\s)그래서\s+/g, '$1따라서 '],
+        [/(^|\s)(근데|그런데)\s+/g, '$1그러나 '],
+        [/(^|\s)왜냐하면\s+/g, '$1그 이유는 '],
+        [/(^|\s)(아무튼|어쨌든)\s+/g, '$1결론적으로 '],
+        [/것\s*같아요?(\.?)$/g, '것으로 판단됩니다$1'],
+        [/해\s*주세요(\.?)$/g, '해 주시기를 공식 요청드립니다$1'],
+        [/([가-힣])해요(\.?)$/g, '$1합니다$2'],
+        [/([가-힣])했어요(\.?)$/g, '$1했습니다$2'],
+        [/([가-힣])돼요(\.?)$/g, '$1됩니다$2'],
+        [/([가-힣])있어요(\.?)$/g, '$1있습니다$2'],
+        [/([가-힣])없어요(\.?)$/g, '$1없습니다$2'],
+        [/([가-힣])(이에요|예요)(\.?)$/g, '$1입니다$3'],
+        [/([가-힣]+)할까요\?$/g, '$1방안을 검토해 주시기 바랍니다.']
+      ]);
+      if (changed) {
+        note = '논리적 연결어와 객관적 판단 표현을 더해 설득력과 근거가 분명해졌어요.';
+      }
+    } else if (docStyle === 'warm') {
+      applyRules([
+        [/죄송합니다/g, '정말 죄송한 마음이에요'],
+        [/미안해요?/g, '마음이 쓰이고 정말 미안해요'],
+        [/감사합니다/g, '진심으로 감사드려요'],
+        [/고마워요?/g, '정말 고마워요'],
+        [/바랍니다(\.?)$/g, '배려해 주시면 정말 감사하겠습니다$1'],
+        [/요청드립니다(\.?)$/g, '혹시 가능하시다면 부탁드려도 될까요?$1'],
+        [/부탁드립니다(\.?)$/g, '너그러이 부탁드려요$1'],
+        [/해\s*주세요(\.?)$/g, '혹시 해주실 수 있을까요?$1'],
+        [/어렵습니다(\.?)$/g, '아쉽게도 조금 어렵게 되었어요$1'],
+        [/불가능합니다(\.?)$/g, '아쉽지만 어렵게 되었어요$1'],
+        [/([가-힣])입니다(\.?)$/g, (_, ch, dot) => `${ch}${hasBatchim(ch) ? '이에요' : '예요'}${dot}`],
+        [/있습니다(\.?)$/g, '있어요$1'],
+        [/없습니다(\.?)$/g, '없어요$1'],
+        [/됩니다(\.?)$/g, '돼요$1'],
+        [/([가-힣])합니다(\.?)$/g, '$1해요$2'],
+        [/([가-힣])했습니다(\.?)$/g, '$1했어요$2'],
+        [/([가-힣])겠습니다(\.?)$/g, '$1게요$2']
+      ]);
+      if (changed) {
+        note = '상대방의 입장을 헤아리는 공감과 배려가 느껴지는 따뜻한 말투로 바꿨어요.';
+      }
+    }
+
+    return { text, changed, note };
+  }
+
+  function applyDocumentFraming(text, { docType, docStyle, features }) {
+    if (docStyle === 'none' || (!features.has('structure') && !features.has('tone'))) {
+      return { text, addedNote: false };
+    }
+    let result = text;
+    let addedNote = false;
+
+    if (docType === 'email' && !result.endsWith('감사합니다.') && !result.endsWith('감사해요.') && !result.endsWith('올림.')) {
+      result += docStyle === 'friendly' || docStyle === 'warm' ? '\n\n감사해요!' : '\n\n감사합니다.';
+      addedNote = true;
+    } else if (docType === 'complaint' && docStyle === 'polite' && !/감사/.test(result)) {
+      result += '\n\n원만한 해결과 배려에 미리 감사드립니다.';
+      addedNote = true;
+    }
+    return { text: result, addedNote };
+  }
+
+  function computeClarityScore(sentenceReviews, rawText, features) {
+    const total = Math.max(1, sentenceReviews.length);
+    const changed = sentenceReviews.filter((s) => s.changed).length;
+    const base = 72 + Math.min(18, Math.round((changed / total) * 16)) + Math.min(8, features.size * 2);
+    return Math.min(98, Math.max(76, base));
+  }
+
+  function buildReasons({ sentenceReviews, detectedCategories, docType, docStyle, features, framingInfo }) {
+    const reasons = [];
+    const changedCount = sentenceReviews.filter((s) => s.changed).length;
+
+    if (docStyle === 'none') {
+      reasons.push({
+        title: '‘스타일 없음’ 선택으로 원래 문장과 어조 그대로 유지',
+        detail: `사용자 고유의 말투와 문장 구성을 바꾸지 않고, 총 ${sentenceReviews.length}개 문장 중 맞춤법·띄어쓰기 수정이 필요한 ${changedCount}개 문장만 다듬었어요.`
+      });
+      if (changedCount === 0) {
+        reasons.push({
+          title: '맞춤법·띄어쓰기 오류 없음',
+          detail: '입력하신 글에서 눈에 띄는 맞춤법이나 띄어쓰기 오류가 발견되지 않아 원문 그대로 유지했어요.'
+        });
+      }
+      return reasons;
+    }
+
+    reasons.push({
+      title: `‘${DOC_TYPE_LABELS[docType]}’ 목적과 ‘${DOC_STYLE_LABELS[docStyle]}’ 스타일 반영`,
+      detail: `선택하신 글 종류와 스타일에 맞춰 총 ${sentenceReviews.length}개 문장 중 ${changedCount}개 문장의 어휘와 종결 표현을 다듬었어요.`
+    });
+
+    if (detectedCategories.has('맞춤법·띄어쓰기')) {
+      reasons.push({
+        title: '혼동하기 쉬운 맞춤법 및 의존명사 띄어쓰기 교정',
+        detail: '‘되요/돼요’, ‘안되/안 돼’, ‘할 수/것 같’ 등 자주 틀리는 맞춤법과 띄어쓰기를 바로잡아 글의 신뢰도를 높였어요.'
+      });
+    }
+
+    if (detectedCategories.has('스타일·어조 반영') || detectedCategories.has('어조·매너 조정')) {
+      reasons.push({
+        title: `‘${DOC_STYLE_LABELS[docStyle]}’ 톤에 맞춘 문장 종결·표현 조정`,
+        detail: '내가 쓴 문장의 말투와 연결어를 선택한 스타일에 맞게 자연스럽게 다듬어 전달 인상을 개선했어요.'
+      });
+    }
+
+    if (detectedCategories.has('군더더기 제거') || detectedCategories.has('문장력·표현 개선')) {
+      reasons.push({
+        title: '구어체·중복 수식어 정리를 통한 전달력 강화',
+        detail: '불필요하게 반복되는 부사와 모호한 구어체 표현을 간결하고 명확한 서면 표현으로 교체해 한눈에 핵심이 들어오게 했어요.'
+      });
+    }
+
+    if (framingInfo.addedNote || features.has('structure')) {
+      reasons.push({
+        title: '문단 호흡 및 마무리 인사 구조 보완',
+        detail: '긴 글이 답답해 보이지 않도록 문단을 적절히 나누고, 글의 성격에 어울리는 자연스러운 마무리를 더했어요.'
+      });
+    }
+
+    return reasons;
+  }
+
+  function buildSuggestions({ rawText, docType, docStyle }) {
+    const suggestions = [];
+
+    if (docStyle === 'none') {
+      suggestions.push({
+        badge: '맞춤법 유지',
+        title: '문장 분위기까지 바꾸고 싶다면 위에서 원하는 글 스타일을 눌러보세요',
+        detail: '‘정중하고 격식 있게’, ‘부드럽고 친근하게’, ‘간결하고 명확하게’ 등 다른 스타일 버튼을 누르면 내 문장이 즉시 해당 톤으로 바뀝니다.'
+      });
+      return suggestions;
+    }
+
+    if (docType === 'complaint') {
+      suggestions.push({
+        badge: '실용 팁',
+        title: '구체적인 날짜·시간·증빙을 한 줄 덧붙여 보세요',
+        detail: '민원이나 환불 문의는 ‘언제, 어떤 상황에서, 무엇을 원하는지(교환/환불/조치)’가 수치로 들어가면 처리 속도가 훨씬 빨라져요.'
+      });
+      suggestions.push({
+        badge: '관계 배려',
+        title: '쪽지·메모로 전달할 경우 인쇄물이나 손글씨 카드 형태 추천',
+        detail: '이웃에게 전하는 글이라면 마지막에 연락처나 회신 방법 대신 “편하실 때 확인 부탁드립니다”처럼 여지를 두면 부담을 줄일 수 있어요.'
+      });
+    } else if (docType === 'email') {
+      suggestions.push({
+        badge: '제목 추천',
+        title: '메일 제목에 [소속/학번·이름]과 핵심 용건을 먼저 적어보세요',
+        detail: '예: “[수업명] ○월 ○일 출석 관련 문의드립니다 (3학년 김민수)”처럼 작성하면 수신자가 메일함에서 바로 내용을 파악할 수 있어요.'
+      });
+      suggestions.push({
+        badge: '마무리 팁',
+        title: '관련 증빙 파일이나 참고 자료가 있다면 첨부 여부를 명시하세요',
+        detail: '“관련 자료를 첨부드리오니 확인 부탁드립니다” 한 문장을 더하면 추가 왕복 메일을 줄일 수 있어요.'
+      });
+    } else if (docType === 'message') {
+      suggestions.push({
+        badge: '소통 팁',
+        title: '거절 뒤에는 구체적인 대안 일정을 먼저 제시해 보세요',
+        detail: '단순한 거절보다 “다음 주 토요일 오후엔 시간 괜찮아!”처럼 구체적인 대안을 주면 관계의 온도를 지킬 수 있어요.'
+      });
+    } else if (docType === 'essay') {
+      suggestions.push({
+        badge: '경쟁력 강화',
+        title: '‘열심히’, ‘많이’ 대신 숫자나 구체적 결과물로 바꿔보세요',
+        detail: '예: “팀원 8명의 주간 회의를 조율해 행사 참여율을 30% 높였습니다”처럼 수치화된 성과를 넣으면 설득력이 크게 올라가요.'
+      });
+    } else {
+      suggestions.push({
+        badge: '가독성 팁',
+        title: '핵심 결론이나 일정은 첫 줄에 배치해 두괄식으로 구성해 보세요',
+        detail: '바쁜 독자는 첫 2줄에서 글의 핵심을 판단하므로 목적·일시·요청사항을 앞쪽에 요약하면 전달 효과가 좋아집니다.'
+      });
+    }
+
+    if (rawText.length > 260) {
+      suggestions.push({
+        badge: '분량 관리',
+        title: `현재 스타일(${DOC_STYLE_LABELS[docStyle]}) 기준으로 한 번 더 소리 내어 읽어보세요`,
+        detail: '호흡이 막히는 긴 문장은 마침표로 둘로 나누면 모바일 화면에서도 훨씬 읽기 편한 글이 됩니다.'
+      });
+    }
+
+    return suggestions;
+  }
+
+  /* ===========================
+     외부 AI API 연동 (선택 사항)
+     =========================== */
+  async function runExternalAiAnalysis(rawText, provider, apiKey) {
+    const selectedFeatures = [...state.features].map((f) => FEATURE_LABELS[f]).join(', ');
+    const prompt = `당신은 한국어 생활 글쓰기 및 전문 첨삭 AI 도우미입니다.
+아래 사용자의 원문을 분석하고 요청된 조건에 맞게 교정해 주세요.
+
+[설정]
+- 글 종류: ${DOC_TYPE_LABELS[state.docType]}
+- 원하는 글 스타일: ${DOC_STYLE_LABELS[state.docStyle]}
+- 적용할 분석 기능: ${state.docStyle === 'none' ? '맞춤법·띄어쓰기만 교정 (문장 구조와 말투는 원문 그대로 유지)' : selectedFeatures}
+
+[원문]
+${rawText}
+
+반드시 아래 JSON 형식으로만 응답하세요 (마크다운 코드블록 없이 순수 JSON만 출력):
+{
+  "fullRevised": "전체 수정본 문자열",
+  "score": 90,
+  "sentences": [
+    {
+      "original": "원본 문장",
+      "revised": "수정된 문장",
+      "tags": ["맞춤법", "어조 개선"],
+      "note": "이 문장을 이렇게 고친 이유",
+      "changed": true
+    }
+  ],
+  "reasons": [
+    { "title": "수정 이유 제목", "detail": "구체적인 설명" }
+  ],
+  "suggestions": [
+    { "badge": "추천 팁", "title": "개선 제안 제목", "detail": "구체적인 활용 조언" }
+  ]
+}`;
+
+    let rawResponseText = '';
+
+    if (provider === 'gemini') {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+      if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+      const data = await res.json();
+      rawResponseText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    } else if (provider === 'openai') {
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: 'You are a helpful Korean writing assistant returning strict JSON.' },
+            { role: 'user', content: prompt }
+          ]
+        })
+      });
+      if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}`);
+      const data = await res.json();
+      rawResponseText = data?.choices?.[0]?.message?.content || '';
+    }
+
+    const cleaned = rawResponseText.replace(/^```json\s*|\s*```$/g, '').trim();
+    const parsed = JSON.parse(cleaned);
+
+    return {
+      engine: provider === 'gemini' ? 'Google Gemini AI' : 'OpenAI GPT',
+      fullRevised: parsed.fullRevised || rawText,
+      score: Number(parsed.score) || 90,
+      sentences: Array.isArray(parsed.sentences) ? parsed.sentences : [],
+      reasons: Array.isArray(parsed.reasons) ? parsed.reasons : [],
+      suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : []
+    };
+  }
+
+  /* ===========================
+     결과 렌더링
+     =========================== */
+  function renderResults(result, { shouldScroll = true } = {}) {
+    dom.resultsSection.classList.remove('is-hidden');
+
+    const changedCount = result.sentences.filter((s) => s.changed).length;
+    dom.resultsMeta.textContent = `${DOC_TYPE_LABELS[result.docType]} · ${DOC_STYLE_LABELS[result.docStyle]} · ${result.engine}`;
+    dom.kpiChangedCount.textContent = `${changedCount} / ${result.sentences.length}개`;
+    dom.kpiScore.textContent = `${result.score}점`;
+    dom.sentenceBadge.textContent = `총 ${result.sentences.length}문장 (수정 ${changedCount}건)`;
+
+    renderRevisedText(result);
+    renderSentenceList(result.sentences);
+    renderReasonList(result.reasons);
+    renderSuggestionList(result.suggestions);
+    applyResultViewFilter();
+
+    if (shouldScroll) {
+      dom.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function buildWordDiffHtml(beforeText, afterText) {
+    const tokensA = beforeText.split(/(\s+)/).filter((t) => t.length > 0);
+    const tokensB = afterText.split(/(\s+)/).filter((t) => t.length > 0);
+
+    // 토큰 수가 너무 많으면 문장 단위 비교로 폴백
+    if (tokensA.length * tokensB.length > 160000) {
+      return {
+        beforeHtml: escapeHtml(beforeText),
+        afterHtml: escapeHtml(afterText)
+      };
+    }
+
+    const m = tokensA.length;
+    const n = tokensB.length;
+    const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+
+    for (let i = m - 1; i >= 0; i--) {
+      for (let j = n - 1; j >= 0; j--) {
+        if (tokensA[i] === tokensB[j]) {
+          dp[i][j] = dp[i + 1][j + 1] + 1;
+        } else {
+          dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+        }
+      }
+    }
+
+    const beforeParts = [];
+    const afterParts = [];
+    let i = 0;
+    let j = 0;
+
+    while (i < m && j < n) {
+      if (tokensA[i] === tokensB[j]) {
+        beforeParts.push(escapeHtml(tokensA[i]));
+        afterParts.push(escapeHtml(tokensB[j]));
+        i++;
+        j++;
+      } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+        const tok = tokensA[i++];
+        beforeParts.push(/^\s+$/.test(tok) ? escapeHtml(tok) : `<span class="diff-word-del">${escapeHtml(tok)}</span>`);
+      } else {
+        const tok = tokensB[j++];
+        afterParts.push(/^\s+$/.test(tok) ? escapeHtml(tok) : `<span class="diff-word-ins">${escapeHtml(tok)}</span>`);
+      }
+    }
+
+    while (i < m) {
+      const tok = tokensA[i++];
+      beforeParts.push(/^\s+$/.test(tok) ? escapeHtml(tok) : `<span class="diff-word-del">${escapeHtml(tok)}</span>`);
+    }
+    while (j < n) {
+      const tok = tokensB[j++];
+      afterParts.push(/^\s+$/.test(tok) ? escapeHtml(tok) : `<span class="diff-word-ins">${escapeHtml(tok)}</span>`);
+    }
+
+    return {
+      beforeHtml: beforeParts.join(''),
+      afterHtml: afterParts.join('')
+    };
+  }
+
+  function renderRevisedText(result) {
+    const mode = state.compareMode;
+
+    if (mode === 'split') {
+      dom.revisedCompareGrid.style.display = 'grid';
+      dom.revisedOutput.style.display = 'none';
+      dom.afterCompareStyleLabel.textContent = DOC_STYLE_LABELS[result.docStyle] || '';
+      const { beforeHtml, afterHtml } = buildWordDiffHtml(result.sourceText, result.fullRevised);
+      dom.beforeCompareBody.innerHTML = beforeHtml;
+      dom.afterCompareBody.innerHTML = afterHtml;
+      return;
+    }
+
+    dom.revisedCompareGrid.style.display = 'none';
+    dom.revisedOutput.style.display = 'block';
+
+    if (mode === 'clean') {
+      dom.revisedOutput.textContent = result.fullRevised;
+      return;
+    }
+
+    // 인라인 문장 단위 비교
+    const html = result.sentences
+      .map((item) => {
+        if (!item.changed) {
+          return escapeHtml(item.revised);
+        }
+        return `<span class="diff-del">${escapeHtml(item.original)}</span><span class="diff-ins">${escapeHtml(item.revised)}</span>`;
+      })
+      .join(' ');
+    dom.revisedOutput.innerHTML = html;
+  }
+
+  function renderSentenceList(sentences) {
+    dom.sentenceReviewList.innerHTML = '';
+    sentences.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'sentence-item';
+
+      const tagsHtml = item.tags
+        .map((tag) => {
+          const isUnchanged = tag === '원문 유지';
+          return `<span class="sentence-tag ${isUnchanged ? 'sentence-tag--unchanged' : ''}">${escapeHtml(tag)}</span>`;
+        })
+        .join('');
+
+      card.innerHTML = `
+        <div class="sentence-item-top">
+          <span class="sentence-index">문장 ${idx + 1}</span>
+          <div class="sentence-tags">${tagsHtml}</div>
+        </div>
+        ${item.changed ? `<div class="sentence-before">원문: ${escapeHtml(item.original)}</div>` : ''}
+        <div class="sentence-after">${escapeHtml(item.revised)}</div>
+        <div class="sentence-note">${escapeHtml(item.note)}</div>
+      `;
+      dom.sentenceReviewList.appendChild(card);
+    });
+  }
+
+  function renderReasonList(reasons) {
+    dom.reasonList.innerHTML = '';
+    reasons.forEach((reason, idx) => {
+      const li = document.createElement('li');
+      li.className = 'reason-item';
+      li.innerHTML = `
+        <span class="reason-num">${idx + 1}</span>
+        <div class="reason-content">
+          <strong>${escapeHtml(reason.title)}</strong>
+          <p>${escapeHtml(reason.detail)}</p>
+        </div>
+      `;
+      dom.reasonList.appendChild(li);
+    });
+  }
+
+  function renderSuggestionList(suggestions) {
+    dom.suggestionList.innerHTML = '';
+    suggestions.forEach((item) => {
+      const div = document.createElement('div');
+      div.className = 'suggestion-card';
+      div.innerHTML = `
+        <span class="suggestion-badge">${escapeHtml(item.badge || '개선 팁')}</span>
+        <h4>${escapeHtml(item.title)}</h4>
+        <p>${escapeHtml(item.detail)}</p>
+      `;
+      dom.suggestionList.appendChild(div);
+    });
+  }
+
+  function applyResultViewFilter() {
+    const view = state.activeView;
+    const cards = dom.resultsGrid.querySelectorAll('.result-card');
+    dom.resultsGrid.classList.toggle('is-single-focus', view !== 'all');
+
+    cards.forEach((card) => {
+      const match = view === 'all' || card.dataset.panel === view;
+      card.classList.toggle('is-hidden-panel', !match);
+    });
+  }
+
+  /* ===========================
+     저장소 & 기록 관리
+     =========================== */
+  function loadApiSettings() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_API);
+      return raw ? JSON.parse(raw) : { provider: 'local', apiKey: '' };
+    } catch {
+      return { provider: 'local', apiKey: '' };
+    }
+  }
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveToHistory(entry) {
+    state.history = [entry, ...state.history].slice(0, 8);
+    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(state.history));
+    updateHistoryBadge();
+  }
+
+  function updateHistoryBadge() {
+    dom.historyCount.textContent = String(state.history.length);
+  }
+
+  function renderHistoryModal() {
+    if (state.history.length === 0) {
+      dom.historyList.innerHTML = '<div class="history-empty">아직 분석한 글 기록이 없어요. 첫 글을 분석해 보세요!</div>';
+      return;
+    }
+
+    dom.historyList.innerHTML = '';
+    state.history.forEach((entry) => {
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      const timeStr = new Date(entry.createdAt).toLocaleString('ko-KR', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      item.innerHTML = `
+        <div>
+          <div class="history-item-meta">
+            <span>${escapeHtml(DOC_TYPE_LABELS[entry.docType])}</span>
+            <span>·</span>
+            <span>${escapeHtml(DOC_STYLE_LABELS[entry.docStyle])}</span>
+            <span>·</span>
+            <span>${escapeHtml(timeStr)}</span>
+          </div>
+          <div class="history-item-preview">${escapeHtml(entry.sourceText)}</div>
+        </div>
+        <button type="button" class="btn-pill-sm btn-pill-sm--primary">불러오기</button>
+      `;
+
+      item.addEventListener('click', () => {
+        dom.sourceText.value = entry.sourceText;
+        selectDocType(entry.docType);
+        selectDocStyle(entry.docStyle);
+        updateEditorStats();
+        updateSelectionSummary();
+        state.currentResult = entry;
+        renderResults(entry);
+        dom.historyModal.classList.add('is-hidden');
+        showToast('이전 분석 결과를 불러왔어요.');
+      });
+
+      dom.historyList.appendChild(item);
+    });
+  }
+
+  /* ===========================
+     유틸리티
+     =========================== */
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function showToast(message) {
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    dom.toastContainer.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transition = 'opacity 0.25s ease';
+      setTimeout(() => toast.remove(), 260);
+    }, 2600);
+  }
+
+  init();
+})();
+
+  </script>
+</body>
+</html>
